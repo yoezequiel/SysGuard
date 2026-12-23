@@ -65,7 +65,7 @@ class UtilTest {
     @Test
     void everyLiteralLangKeyExists() throws Exception {
         var es = load("lang/es.yml");
-        var call = Pattern.compile("(?:send\\([\\w.()]+, |prefixed\\(|text\\(|lines\\(|raw\\(|prompt\\(p, )\"([a-z][\\w.-]*[\\w])\"[,)]");
+        var call = Pattern.compile("(?:send\\([\\w.()]+, |prefixed\\(|text\\(|lines\\(|block\\(|raw\\(|prompt\\(p, )\"([a-z][\\w.-]*[\\w])\"[,)]");
         var files = new File("src/main/java/dev/sysguard").listFiles();
         assertNotNull(files);
         for (File file : files) {

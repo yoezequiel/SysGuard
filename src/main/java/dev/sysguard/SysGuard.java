@@ -27,6 +27,7 @@ public final class SysGuard extends JavaPlugin {
     private StaffService staff;
     private ChatListener chat;
     private Menus menus;
+    private JailService jail;
     private HttpClient http;
 
     @Override
@@ -45,6 +46,7 @@ public final class SysGuard extends JavaPlugin {
         staff = new StaffService(this);
         chat = new ChatListener(this);
         menus = new Menus(this);
+        jail = new JailService(this);
 
         var pm = getServer().getPluginManager();
         pm.registerEvents(new StaffListener(this), this);
@@ -57,6 +59,10 @@ public final class SysGuard extends JavaPlugin {
         for (Player p : Bukkit.getOnlinePlayers()) {
             punishments.cacheMute(p.getUniqueId());
             staff.handleJoin(p);
+            then(db.activeJail(p.getUniqueId()), sentence -> {
+                jail.cache(p.getUniqueId(), sentence);
+                jail.handleJoin(p);
+            });
         }
         getLogger().info("SysGuard " + getDescription().getVersion() + " activo / enabled (Minecraft "
                 + Bukkit.getBukkitVersion() + ")");
@@ -66,6 +72,7 @@ public final class SysGuard extends JavaPlugin {
     public void onDisable() {
         // Cierra inventarios: sin el plugin, los menús dejarían de estar protegidos.
         for (Player p : Bukkit.getOnlinePlayers()) p.closeInventory();
+        if (jail != null) jail.shutdown();
         if (staff != null) staff.shutdown();
         if (db != null) db.close();
     }
@@ -82,6 +89,7 @@ public final class SysGuard extends JavaPlugin {
     public StaffService staff() { return staff; }
     public ChatListener chat() { return chat; }
     public Menus menus() { return menus; }
+    public JailService jail() { return jail; }
 
     /** Ejecuta el consumidor en el hilo principal cuando termina la consulta. */
     public <T> void then(CompletableFuture<T> future, Consumer<T> consumer) {
@@ -104,7 +112,7 @@ public final class SysGuard extends JavaPlugin {
     public void notifyStaff(String permission, String key, Object... args) {
         var message = lang.prefixed(key, args);
         for (Player p : Bukkit.getOnlinePlayers()) {
-            if (p.hasPermission(permission)) {
+            if (p.hasPermission(permission) && !jail.isJailed(p.getUniqueId())) {
                 p.sendMessage(message);
                 Compat.sound(this, p, "alert");
             }

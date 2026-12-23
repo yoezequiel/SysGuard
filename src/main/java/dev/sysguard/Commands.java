@@ -116,6 +116,24 @@ public final class Commands implements TabExecutor {
                 if (args.length < 1) usage(sender, name);
                 else plugin.punishments().resolve(sender, args[0], t -> plugin.punishments().pardon(sender, t, true));
             }
+            case "jail" -> punish(sender, name, args, Type.JAIL, Duration.OPTIONAL);
+            case "unjail" -> {
+                if (args.length < 1) usage(sender, name);
+                else plugin.punishments().resolve(sender, args[0], t -> plugin.punishments().unjail(sender, t));
+            }
+            case "setjail" -> {
+                Player p = player(sender);
+                if (p != null && plugin.jail().setLocation(p.getLocation())) {
+                    lang().send(p, "jail.set");
+                    plugin.audit(p.getName(), "SETJAIL");
+                }
+            }
+            case "deljail" -> {
+                if (plugin.jail().setLocation(null)) {
+                    lang().send(sender, "jail.removed");
+                    plugin.audit(SysGuard.nameOf(sender), "DELJAIL");
+                }
+            }
             case "unwarn" -> {
                 long id = args.length > 0 ? number(args[0]) : -1;
                 if (id < 0) usage(sender, name);
@@ -145,7 +163,7 @@ public final class Commands implements TabExecutor {
                 else {
                     Player t = online(sender, args[0]);
                     if (t == null || !allowedOn(sender, t)) break;
-                    if (plugin.staff().onDuty(t)) {
+                    if (plugin.staff().onDuty(t) || plugin.jail().isJailed(t.getUniqueId())) {
                         lang().send(sender, "error.on-duty", "player", t.getName());
                         break;
                     }
@@ -266,7 +284,7 @@ public final class Commands implements TabExecutor {
                 if (on) {
                     for (Player p : Bukkit.getOnlinePlayers()) {
                         if (!p.hasPermission("sysguard.staff") && !p.isOp()) {
-                            p.kick(lang().text("maintenance.kick"));
+                            p.kick(lang().block("notice.maintenance"));
                         }
                     }
                 }
@@ -274,7 +292,44 @@ public final class Commands implements TabExecutor {
                         "staff", SysGuard.nameOf(sender));
                 plugin.audit(SysGuard.nameOf(sender), "MAINTENANCE " + on);
             }
+            case "restore" -> restore(sender, args);
             default -> lang().lines("help").forEach(sender::sendMessage);
+        }
+    }
+
+    /** /sg restore <jugador> lista las copias; con número, repone esa. */
+    private void restore(CommandSender sender, String[] args) {
+        if (!can(sender, "sysguard.admin")) return;
+        if (args.length < 2) {
+            usage(sender, "restore");
+            return;
+        }
+        Player t = online(sender, args[1]);
+        if (t == null) return;
+        var backups = plugin.staff().backups(t.getUniqueId());
+        if (backups.isEmpty()) {
+            lang().send(sender, "restore.none", "player", t.getName());
+            return;
+        }
+        if (args.length < 3) {
+            lang().send(sender, "restore.header", "player", t.getName());
+            for (int i = 0; i < backups.size(); i++) {
+                String name = backups.get(i).getName();
+                long time = Long.parseLong(name.substring(name.lastIndexOf('-') + 1, name.length() - 4));
+                sender.sendMessage(lang().text("restore.line", "number", i + 1, "date", lang().date(time)));
+            }
+            return;
+        }
+        long n = number(args[2]);
+        if (n < 1 || n > backups.size()) {
+            usage(sender, "restore");
+        } else if (plugin.staff().onDuty(t) || plugin.jail().isJailed(t.getUniqueId())) {
+            lang().send(sender, "error.on-duty", "player", t.getName());
+        } else if (plugin.staff().restoreBackup(t, backups.get((int) n - 1))) {
+            lang().send(sender, "restore.done", "player", t.getName(), "number", n);
+            plugin.audit(SysGuard.nameOf(sender), "RESTORE " + t.getName() + " #" + n);
+        } else {
+            lang().send(sender, "restore.failed");
         }
     }
 
@@ -539,9 +594,10 @@ public final class Commands implements TabExecutor {
         int i = args.length;
         switch (name) {
             case "sysguard" -> {
-                if (i == 1) options.addAll(List.of("menu", "reload", "lang", "maintenance", "help"));
+                if (i == 1) options.addAll(List.of("menu", "reload", "lang", "maintenance", "restore", "help"));
                 else if (i == 2 && args[0].equalsIgnoreCase("lang")) options.addAll(List.of("es", "en"));
                 else if (i == 2 && args[0].equalsIgnoreCase("maintenance")) options.addAll(List.of("on", "off"));
+                else if (i == 2 && args[0].equalsIgnoreCase("restore")) addPlayers(sender, options);
             }
             case "chat" -> {
                 if (i == 1) options.addAll(List.of("clear", "mute", "slow"));
@@ -556,11 +612,11 @@ public final class Commands implements TabExecutor {
                 if (i == 1) options.addAll(List.of("survival", "creative", "adventure", "spectator"));
                 else if (i == 2) addPlayers(sender, options);
             }
-            case "speed", "staffmode", "stafflist", "broadcast", "helpop", "staffchat", "unwarn" -> { }
+            case "setjail", "deljail", "speed", "staffmode", "stafflist", "broadcast", "helpop", "staffchat", "unwarn" -> { }
             default -> {
                 if (i == 1) addPlayers(sender, options);
                 else if (i == 2 && name.equals("note")) options.addAll(List.of("add", "del"));
-                else if (i == 2 && (name.endsWith("ban") || name.endsWith("mute")) && !name.startsWith("un")) {
+                else if (i == 2 && (name.endsWith("ban") || name.endsWith("mute") || name.endsWith("jail")) && !name.startsWith("un")) {
                     options.addAll(List.of("30m", "1h", "1d", "7d", "30d", "perm"));
                 }
             }

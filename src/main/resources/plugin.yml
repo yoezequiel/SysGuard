@@ -43,6 +43,16 @@ commands:
     permission: sysguard.warn
   unwarn:
     permission: sysguard.unwarn
+  jail:
+    aliases: [carcel]
+    permission: sysguard.jail
+  unjail:
+    aliases: [liberar]
+    permission: sysguard.unjail
+  setjail:
+    permission: sysguard.setjail
+  deljail:
+    permission: sysguard.setjail
   punish:
     aliases: [sancionar]
     permission: sysguard.punish
@@ -130,6 +140,9 @@ permissions:
       sysguard.ip: true
       sysguard.ipban: true
       sysguard.kick: true
+      sysguard.setjail: true
+      sysguard.unjail: true
+      sysguard.jail: true
       sysguard.menu: true
       sysguard.mute: true
       sysguard.note: true
@@ -164,6 +177,8 @@ permissions:
       sysguard.vanish.see: true
       sysguard.freeze: true
       sysguard.staffchat: true
+      sysguard.jail: true
+      sysguard.unjail: true
       sysguard.kick: true
       sysguard.warn: true
       sysguard.tempmute: true
@@ -232,6 +247,12 @@ permissions:
     default: op
   sysguard.kick:
     default: op
+  sysguard.setjail:
+    default: op
+  sysguard.unjail:
+    default: op
+  sysguard.jail:
+    default: op
   sysguard.menu:
     default: op
   sysguard.mute:
@@ -282,9 +303,9 @@ permissions:
     default: true
   sysguard.helpop:
     default: true
-  sysguard.exempt:
+  sysguard-exempt.punish:
     default: false
-  sysguard.spy.exempt:
+  sysguard-exempt.spy:
     default: false
-  sysguard.alerts.exempt:
+  sysguard-exempt.alerts:
     default: false

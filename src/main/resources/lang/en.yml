@@ -21,7 +21,16 @@
   "duration": "<red>Invalid duration. E.g. 30m, 2h, 7d, perm"
   "disabled": "<red>Command disabled."
   "on-duty": "<red><white>{player}</white> is in staff mode."
+"restore":
+  "header": "<gray>Backups of <white>{player}</white>. Use <white>/sg restore {player} \\<number></white>:"
+  "line": "<white>{number}<gray> — {date}"
+  "none": "<red>{player} has no inventory backups."
+  "done": "<green>Backup {number} restored to {player}."
+  "failed": "<red>Couldn't read that backup."
 "usage":
+  "jail": "<red>Usage: <white>/jail <player> [duration] <reason>"
+  "unjail": "<red>Usage: <white>/unjail <player>"
+  "restore": "<red>Usage: <white>/sg restore <player> [number]"
   "ban": "<red>Usage: <white>/ban <player> [duration] <reason>"
   "tempban": "<red>Usage: <white>/tempban <player> <duration> <reason>"
   "ipban": "<red>Usage: <white>/ipban <player> [duration] <reason>"
@@ -52,7 +61,7 @@
   "speed": "<red>Usage: <white>/speed <1-10>"
   "broadcast": "<red>Usage: <white>/broadcast <message>"
   "lang": "<red>Usage: <white>/sg lang <es|en>"
-"help": ["<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient> <gray>— help", "<aqua>/sg <gray>main menu", "<aqua>/staffmode /vanish /freeze /sc", "<aqua>/punish /ban /tempban /ipban /mute /tempmute /kick /warn", "<aqua>/unban /unmute /unwarn /history /note /alts /whois", "<aqua>/reports /report /helpop /chat /spy /stafflist", "<aqua>/invsee /endersee /clearinv /stp /shere /cps", "<aqua>/gm /fly /heal /feed /god /speed /bc", "<aqua>/sg reload | lang <es|en> | maintenance <on|off>"]
+"help": ["<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient> <gray>— help", "<aqua>/sg <gray>main menu", "<aqua>/staffmode /vanish /freeze /sc", "<aqua>/punish /ban /tempban /ipban /mute /tempmute /kick /warn", "<aqua>/unban /unmute /unwarn /history /note /alts /whois", "<aqua>/reports /report /helpop /chat /spy /stafflist", "<aqua>/invsee /endersee /clearinv /stp /shere /cps", "<aqua>/gm /fly /heal /feed /god /speed /bc", "<aqua>/sg reload | lang <es|en> | maintenance <on|off> | restore"]
 "staffmode":
   "enabled": "<green>Staff mode <bold>enabled</bold>."
   "disabled": "<gray>Staff mode disabled. Inventory restored."
@@ -69,19 +78,17 @@
 "freeze":
   "title": "<aqua><bold>FROZEN"
   "subtitle": "<white>Do not log out"
-  "message": ["<red><bold>You have been frozen by staff.</bold>", "<gray>Follow their instructions. Logging out may get you punished."]
-  "released": "<green>You can move again."
   "blocked": "<red>You can't use that command while frozen."
   "chat-sent": "<gray>Only staff can see your message."
   "notify-on": "<gray><white>{staff}</white> froze <white>{player}</white>."
   "notify-off": "<gray><white>{staff}</white> unfroze <white>{player}</white>."
   "logout": "<red>⚠ <white>{player}</white> logged out while frozen."
 "punish":
-  "you-muted": "<red>You are muted. Reason: <white>{reason}</white> · Remaining: <white>{duration}</white>"
-  "you-warned": "<yellow>⚠ Warning from <white>{staff}</white>: <white>{reason}"
   "revoked": "<green>Punishment #{id} of <white>{player}</white> revoked."
   "ip-pardoned": "<green>IP unbanned."
 "broadcast":
+  "jail": "<white>{player} <red>was jailed <gray>by <white>{staff}</white> (<white>{duration}</white>): <white>{reason}"
+  "unjail": "<gray><white>{player}</white> was released by <white>{staff}</white>."
   "ban": "<white>{player} <red>was banned <gray>by <white>{staff}</white> (<white>{duration}</white>): <white>{reason}"
   "ipban": "<white>{player} <red>was IP banned <gray>by <white>{staff}</white> (<white>{duration}</white>): <white>{reason}"
   "mute": "<white>{player} <red>was muted <gray>by <white>{staff}</white> (<white>{duration}</white>): <white>{reason}"
@@ -90,12 +97,7 @@
   "unban": "<gray><white>{player}</white> was unbanned by <white>{staff}</white>."
   "unmute": "<gray><white>{player}</white> was unmuted by <white>{staff}</white>."
   "message": "<newline> <gradient:#22d3ee:#818cf8><bold>ANNOUNCEMENT</bold></gradient> <white>{message}<newline>"
-"screen":
-  "ban": ["<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient>", "", "<red>You are banned", "", "<gray>Reason: <white>{reason}", "<gray>Staff: <white>{staff}", "<gray>Remaining: <white>{duration}", "<gray>ID: <white>#{id}", "", "<gray>Appeals: <aqua>{appeal}"]
-  "kick": ["<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient>", "", "<red>You were kicked", "", "<gray>Reason: <white>{reason}", "<gray>Staff: <white>{staff}"]
-  "error": "<red>Couldn't verify your account. Try again."
 "maintenance":
-  "kick": "<yellow>Server under maintenance. Come back soon."
   "on": "<yellow><white>{staff}</white> enabled maintenance mode."
   "off": "<green><white>{staff}</white> disabled maintenance mode."
 "chat":
@@ -103,10 +105,10 @@
   "unmuted": "<green>Chat was unmuted by <white>{staff}</white>."
   "slow": "<gray>Slow mode: <white>{seconds}s</white> (<white>{staff}</white>)."
   "cleared": "<gray>Chat cleared by <white>{staff}</white>."
-  "is-muted": "<red>Chat is muted."
-  "wait": "<red>Wait <white>{time}</white> before chatting again."
-  "repeated": "<red>Don't repeat the same message."
-  "blocked": "<red>Your message contains blocked words."
+  "is-muted": "<red>✖ Chat is muted by staff. <gray>Wait until it is re-enabled."
+  "wait": "<red>✖ Slow mode is on: wait <white>{time}</white> before chatting again."
+  "repeated": "<red>✖ Don't repeat the same message. <gray>Write something different."
+  "blocked": "<red>✖ Message not sent: it contains blocked words. <gray>Staff have been notified."
 "staffchat":
   "format": "<dark_aqua>[Staff] <aqua>{player}<dark_gray>: <white>{message}"
   "on": "<green>Staff chat enabled."
@@ -168,6 +170,7 @@
   "alts": "<gold>⚠ <white>{player}</white> shares IP with: <white>{alts}"
   "filter": "<gold>⚠ Filter: <white>{player}<gray>: {message}"
 "prompt":
+  "duration": "<aqua>Type the duration in chat (e.g. <white>45m</white>, <white>3d</white>, <white>perm</white>)."
   "player": "<aqua>Type the player name in chat."
   "reason": "<aqua>Type the reason in chat."
   "timed": "<aqua>Type <white>duration reason</white> (e.g. <white>7d hacks</white> or <white>perm dupe</white>)."
@@ -176,6 +179,7 @@
   "cancelled": "<gray>Cancelled."
   "expired": "<gray>Timed out."
 "type":
+  "JAIL": "Jail"
   "BAN": "Ban"
   "IPBAN": "IP ban"
   "MUTE": "Mute"
@@ -190,6 +194,7 @@
   "on": "On"
   "off": "Off"
 "templates":
+  "minor-grief": "Minor griefing"
   "hacks": "Hacking"
   "xray": "X-Ray"
   "duping": "Item duping"
@@ -232,6 +237,16 @@
     "name": "<red>Leave staff mode"
     "lore": ["<gray>Restores your inventory"]
 "menu":
+  "duration":
+    "title": "<gradient:#22d3ee:#818cf8><bold>{type}: {player}</bold></gradient>"
+    "suggested":
+      "name": "<aqua><bold>{duration}"
+      "lore":
+      - "<gray>Suggested time"
+    "custom":
+      "name": "<aqua><bold>Custom time"
+      "lore":
+      - "<gray>Type it in chat"
   "common":
     "back":
       "name": "<aqua><bold>Back"
@@ -254,6 +269,10 @@
       "name": "<red><bold>Cancel"
       "lore": ["<gray>{action}"]
   "main":
+    "setjail":
+      "name": "<aqua><bold>Set jail here"
+      "lore":
+      - "<gray>Uses your current position"
     "title": "<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient>"
     "players":
       "name": "<aqua><bold>Players"
@@ -342,6 +361,14 @@
       "name": "<aqua><bold>Clear inventory"
       "lore": ["<gray><red>Cannot be undone"]
   "punish":
+    "ipban":
+      "name": "<aqua><bold>Custom IP ban"
+      "lore":
+      - "<gray>Pick time and reason"
+    "jail":
+      "name": "<aqua><bold>Jail"
+      "lore":
+      - "<gray>Pick time and reason"
     "title": "<gradient:#22d3ee:#818cf8><bold>Punish {player}</bold></gradient>"
     "template":
       "name": "<gold><bold>{template}"
@@ -399,3 +426,147 @@
     "stats":
       "name": "<aqua><bold>Status"
       "lore": ["<gray>TPS: <white>{tps}", "<gray>MSPT: <white>{mspt}", "<gray>RAM: <white>{used}/{max} MB", "<gray>Players: <white>{online}/{slots}", "<gray>Chunks: <white>{chunks}", "<gray>Entities: <white>{entities}", "<gray>Version: <white>{version}", "", "<yellow>Click to refresh"]
+# Avisos que ven los jugadores afectados. Valores: {reason} {staff} {id} {duration} {date} {expires} {discord}
+"notice":
+  "jailed":
+  - "<dark_gray><st>                                        </st>"
+  - "<red><bold>⛓ YOU HAVE BEEN JAILED"
+  - "<gray>You can't read or write in chat, or use commands."
+  - "<gray>Your inventory and armor are stored and will be returned on release."
+  - "<gray>Reason: <white>{reason}"
+  - "<gray>Issued by: <white>{staff}"
+  - "<gray>Sentence: <yellow>{duration} <dark_gray>(#{id})"
+  - "<gray>Questions or appeals? Open a ticket:"
+  - "<click:open_url:'{discord}'><hover:show_text:'Click to open Discord'><aqua><underlined>{discord}</underlined></hover></click>"
+  - "<dark_gray><st>                                        </st>"
+  "released":
+  - "<green>✔ You served your sentence or were released. <gray>Your inventory has been returned. Please follow the rules."
+  "ban-permanent":
+  - "<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient>"
+  - "<dark_gray><st>                                        </st>"
+  - "<red><bold>YOU ARE PERMANENTLY BANNED"
+  - "<gray>You can no longer join this server."
+  - ""
+  - "<gray>Reason: <white>{reason}"
+  - "<gray>Issued by: <white>{staff}"
+  - "<gray>Date: <white>{date}"
+  - "<gray>Punishment ID: <white>#{id}"
+  - ""
+  - "<yellow>Think this is a mistake or want to appeal?"
+  - "<gray>Open a ticket on our Discord and mention ID <white>#{id}</white>:"
+  - "<aqua>{discord}"
+  - "<dark_gray><st>                                        </st>"
+  "ban-temporary":
+  - "<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient>"
+  - "<dark_gray><st>                                        </st>"
+  - "<red><bold>YOU ARE TEMPORARILY BANNED"
+  - "<gray>You can join again once the time is over."
+  - ""
+  - "<gray>Reason: <white>{reason}"
+  - "<gray>Issued by: <white>{staff}"
+  - "<gray>Date: <white>{date}"
+  - "<gray>Time left: <yellow>{duration}"
+  - "<gray>You can return: <white>{expires}"
+  - "<gray>Punishment ID: <white>#{id}"
+  - ""
+  - "<yellow>Think this is a mistake or want to appeal?"
+  - "<gray>Open a ticket on our Discord and mention ID <white>#{id}</white>:"
+  - "<aqua>{discord}"
+  - "<dark_gray><st>                                        </st>"
+  "ipban":
+  - "<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient>"
+  - "<dark_gray><st>                                        </st>"
+  - "<red><bold>YOUR CONNECTION IS BANNED"
+  - "<gray>This ban applies to every account on your IP."
+  - ""
+  - "<gray>Reason: <white>{reason}"
+  - "<gray>Issued by: <white>{staff}"
+  - "<gray>Date: <white>{date}"
+  - "<gray>Time left: <yellow>{duration}"
+  - "<gray>Punishment ID: <white>#{id}"
+  - ""
+  - "<yellow>Think this is a mistake or want to appeal?"
+  - "<gray>Open a ticket on our Discord and mention ID <white>#{id}</white>:"
+  - "<aqua>{discord}"
+  - "<dark_gray><st>                                        </st>"
+  "kick":
+  - "<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient>"
+  - "<dark_gray><st>                                        </st>"
+  - "<gold><bold>YOU HAVE BEEN KICKED"
+  - "<gray>This is not a ban: you can join again."
+  - ""
+  - "<gray>Reason: <white>{reason}"
+  - "<gray>Issued by: <white>{staff}"
+  - ""
+  - "<gray>Check the rules to avoid a bigger punishment."
+  - "<gray>Questions or appeals? Open a ticket:"
+  - "<aqua>{discord}"
+  - "<dark_gray><st>                                        </st>"
+  "muted":
+  - "<dark_gray><st>                                        </st>"
+  - "<red><bold>YOU HAVE BEEN MUTED"
+  - "<gray>You can't chat or send private messages."
+  - "<gray>Reason: <white>{reason}"
+  - "<gray>Issued by: <white>{staff}"
+  - "<gray>Time left: <yellow>{duration}"
+  - "<gray>Punishment ID: <white>#{id}"
+  - "<gray>Questions or appeals? Open a ticket:"
+  - "<click:open_url:'{discord}'><hover:show_text:'Click to open Discord'><aqua><underlined>{discord}</underlined></hover></click>"
+  - "<dark_gray><st>                                        </st>"
+  "mute-blocked":
+  - "<red>✖ You are still muted. <gray>Time left: <yellow>{duration}"
+  - "<gray>Reason: <white>{reason} <dark_gray>(#{id})"
+  - "<gray>Questions or appeals? Open a ticket: <click:open_url:'{discord}'><hover:show_text:'Click to open Discord'><aqua><underlined>{discord}</underlined></hover></click>"
+  "unmuted":
+  - "<green>✔ You are no longer muted. <gray>You can chat again; please follow the rules."
+  "warned":
+  - "<dark_gray><st>                                        </st>"
+  - "<yellow><bold>⚠ YOU HAVE BEEN WARNED"
+  - "<gray>Reason: <white>{reason}"
+  - "<gray>Issued by: <white>{staff}"
+  - "<gray>Punishment ID: <white>#{id}"
+  - "<gray>Repeated warnings can lead to a mute or ban."
+  - "<gray>Questions or appeals? Open a ticket:"
+  - "<click:open_url:'{discord}'><hover:show_text:'Click to open Discord'><aqua><underlined>{discord}</underlined></hover></click>"
+  - "<dark_gray><st>                                        </st>"
+  "frozen":
+  - "<dark_gray><st>                                        </st>"
+  - "<aqua><bold>❄ STAFF HAS FROZEN YOU"
+  - "<gray>We need to check something. This is not a ban."
+  - "<white>1. <gray>Do not log out: you may be punished."
+  - "<white>2. <gray>Reply in this chat; only staff can see it."
+  - "<white>3. <gray>If asked, join our Discord:"
+  - "<click:open_url:'{discord}'><hover:show_text:'Click to open Discord'><aqua><underlined>{discord}</underlined></hover></click>"
+  - "<dark_gray><st>                                        </st>"
+  "unfrozen":
+  - "<green>✔ Check finished: you can move again. <gray>Thanks for cooperating."
+  "maintenance":
+  - "<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient>"
+  - "<dark_gray><st>                                        </st>"
+  - "<yellow><bold>SERVER UNDER MAINTENANCE"
+  - "<gray>We are making improvements. You are not punished."
+  - ""
+  - "<gray>Please try again later."
+  - ""
+  - "<gray>News on our Discord:"
+  - "<aqua>{discord}"
+  - "<dark_gray><st>                                        </st>"
+  "login-error":
+  - "<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient>"
+  - "<dark_gray><st>                                        </st>"
+  - "<red><bold>WE COULDN'T VERIFY YOUR ACCOUNT"
+  - "<gray>This is a server error, not a punishment."
+  - ""
+  - "<gray>Please try again in a few seconds."
+  - ""
+  - "<gray>If it keeps happening, tell us:"
+  - "<aqua>{discord}"
+  - "<dark_gray><st>                                        </st>"
+"jail":
+  "actionbar": "<red>⛓ Jailed · <white>{duration}"
+  "blocked": "<red>✖ You are in jail: no chat and no commands."
+  "cannot-message": "<red>{player} is in jail and can't receive messages."
+  "set": "<green>Jail set at your position."
+  "removed": "<gray>Jail removed."
+  "not-set": "<red>There is no jail. Create it with <white>/setjail</white>."
+  "not-jailed": "<red>{player} is not in jail."

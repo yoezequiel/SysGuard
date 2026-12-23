@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 public final class Punishments {
-    public enum Type { BAN, IPBAN, MUTE, KICK, WARN }
+    public enum Type { BAN, IPBAN, MUTE, KICK, WARN, JAIL }
 
     /** Jugador objetivo, conectado o no. */
     public record Target(UUID uuid, String name, String ip, int weight) {}
@@ -25,7 +25,7 @@ public final class Punishments {
     public Punishments(SysGuard plugin) { this.plugin = plugin; }
 
     public static int weight(Player p) {
-        if (p.hasPermission("sysguard.exempt")) return 1000;
+        if (p.hasPermission("sysguard-exempt.punish")) return 1000;
         int max = 0;
         for (var info : p.getEffectivePermissions()) {
             String perm = info.getPermission();
@@ -81,6 +81,10 @@ public final class Punishments {
         return true;
     }
 
+    public static boolean isTimed(Type type) {
+        return type != Type.KICK && type != Type.WARN;
+    }
+
     public static String permission(Type type, long duration) {
         if (type == Type.BAN && duration > 0) return "sysguard.tempban";
         if (type == Type.MUTE && duration > 0) return "sysguard.tempmute";
@@ -93,12 +97,16 @@ public final class Punishments {
             plugin.lang().send(sender, "error.no-permission");
             return;
         }
-        boolean timed = type == Type.BAN || type == Type.IPBAN || type == Type.MUTE;
+        boolean timed = isTimed(type);
         if (timed && duration == 0 && !sender.hasPermission("sysguard.punish.permanent")) {
             plugin.lang().send(sender, "error.no-permanent");
             return;
         }
         if (!canTarget(sender, target)) return;
+        if (type == Type.JAIL && plugin.jail().location() == null) {
+            plugin.lang().send(sender, "jail.not-set");
+            return;
+        }
         if (type == Type.IPBAN && target.ip().isEmpty()) {
             plugin.lang().send(sender, "error.no-ip", "player", target.name());
             return;
@@ -116,6 +124,7 @@ public final class Punishments {
         CompletableFuture<?> before = switch (type) {
             case BAN, IPBAN -> plugin.db().deactivate(target.uuid(), staffName, "BAN", "IPBAN");
             case MUTE -> plugin.db().deactivate(target.uuid(), staffName, "MUTE");
+            case JAIL -> plugin.db().unjail(target.uuid(), staffName);
             default -> CompletableFuture.completedFuture(null);
         };
         plugin.then(before.thenCompose(x -> plugin.db().addPunishment(type.name(), target.uuid(), target.name(),
@@ -143,30 +152,45 @@ public final class Punishments {
             }
             case MUTE -> {
                 mutes.put(p.target(), p);
-                if (online != null) {
-                    plugin.lang().send(online, "punish.you-muted", "reason", p.reason(), "duration", remaining(p));
-                }
+                if (online != null) tell(online, "notice.muted", p);
+            }
+            case JAIL -> {
+                if (online != null) plugin.jail().sentence(p.target(), p);
             }
             case WARN -> {
                 if (online != null) {
-                    plugin.lang().send(online, "punish.you-warned", "reason", p.reason(), "staff", p.staffName());
+                    tell(online, "notice.warned", p);
                     Compat.sound(plugin, online, "warn");
                 }
             }
         }
     }
 
+    /** Valores disponibles en los avisos al sancionado. */
+    private Object[] details(Punishment p) {
+        return new Object[]{"player", p.targetName(), "reason", p.reason(), "staff", p.staffName(), "id", p.id(),
+                "duration", remaining(p), "date", plugin.lang().date(p.created()),
+                "expires", p.expires() == 0 ? plugin.lang().raw("permanent") : plugin.lang().date(p.expires())};
+    }
+
+    /** Pantalla de desconexión (ban o expulsión). */
     public Component screen(Punishment p) {
-        String key = p.type().equals("KICK") ? "screen.kick" : "screen.ban";
-        Component out = Component.empty();
-        boolean first = true;
-        for (Component line : plugin.lang().lines(key, "reason", p.reason(), "staff", p.staffName(),
-                "duration", remaining(p), "id", p.id(), "appeal", plugin.getConfig().getString("punishments.appeal", ""))) {
-            if (!first) out = out.append(Component.newline());
-            out = out.append(line);
-            first = false;
-        }
-        return out;
+        String key = switch (p.type()) {
+            case "KICK" -> "notice.kick";
+            case "IPBAN" -> "notice.ipban";
+            default -> p.expires() == 0 ? "notice.ban-permanent" : "notice.ban-temporary";
+        };
+        return plugin.lang().block(key, details(p));
+    }
+
+    /** Aviso en el chat: "notice.muted", "notice.mute-blocked" o "notice.warned". */
+    public void tell(Player player, String key, Punishment p) {
+        player.sendMessage(plugin.lang().block(key, details(p)));
+    }
+
+    private void tellUnmuted(UUID target) {
+        Player online = Bukkit.getPlayer(target);
+        if (online != null) online.sendMessage(plugin.lang().block("notice.unmuted"));
     }
 
     public String remaining(Punishment p) {
@@ -207,10 +231,26 @@ public final class Punishments {
                 plugin.lang().send(sender, mute ? "error.not-muted" : "error.not-banned", "player", target.name());
                 return;
             }
-            if (mute) mutes.remove(target.uuid());
+            if (mute) {
+                mutes.remove(target.uuid());
+                tellUnmuted(target.uuid());
+            }
             plugin.notifyStaff("sysguard.staff", mute ? "broadcast.unmute" : "broadcast.unban",
                     "player", target.name(), "staff", staffName);
             plugin.audit(staffName, (mute ? "UNMUTE " : "UNBAN ") + target.name());
+        });
+    }
+
+    public void unjail(CommandSender sender, Target target) {
+        String staffName = SysGuard.nameOf(sender);
+        plugin.then(plugin.db().unjail(target.uuid(), staffName), count -> {
+            if (count == 0) {
+                plugin.lang().send(sender, "jail.not-jailed", "player", target.name());
+                return;
+            }
+            plugin.jail().release(target.uuid());
+            plugin.notifyStaff("sysguard.staff", "broadcast.unjail", "player", target.name(), "staff", staffName);
+            plugin.audit(staffName, "UNJAIL " + target.name());
         });
     }
 
@@ -230,6 +270,7 @@ public final class Punishments {
             String needed = switch (p.type()) {
                 case "BAN", "IPBAN" -> "sysguard.unban";
                 case "MUTE" -> "sysguard.unmute";
+                case "JAIL" -> "sysguard.unjail";
                 default -> "sysguard.unwarn";
             };
             if (!sender.hasPermission(needed)) {
@@ -237,7 +278,11 @@ public final class Punishments {
                 return;
             }
             plugin.then(plugin.db().deactivateId(id, SysGuard.nameOf(sender)), count -> {
-                if (p.type().equals("MUTE")) cacheMute(p.target());
+                if (p.type().equals("MUTE")) {
+                    cacheMute(p.target());
+                    tellUnmuted(p.target());
+                }
+                if (p.type().equals("JAIL")) plugin.jail().release(p.target());
                 plugin.lang().send(sender, "punish.revoked", "id", id, "player", p.targetName());
                 plugin.audit(SysGuard.nameOf(sender), "REVOKE #" + id + " " + p.targetName());
             });

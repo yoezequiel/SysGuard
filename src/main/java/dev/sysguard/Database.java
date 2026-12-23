@@ -200,6 +200,21 @@ public final class Database {
                 + " ORDER BY id DESC LIMIT 1", target, System.currentTimeMillis());
     }
 
+    /** Sin filtro de fecha: con el tiempo offline sin contar, la condena puede seguir pendiente. */
+    public CompletableFuture<Punishment> activeJail(UUID target) {
+        return first(Database::punishment,
+                "SELECT * FROM punishments WHERE target=? AND type='JAIL' AND active=1 ORDER BY id DESC LIMIT 1", target);
+    }
+
+    public CompletableFuture<Integer> unjail(UUID target, String removedBy) {
+        return update("UPDATE punishments SET active=0, removed_by=? WHERE target=? AND type='JAIL' AND active=1",
+                removedBy, target);
+    }
+
+    public void extend(long id, long millis) {
+        update("UPDATE punishments SET expires=expires+? WHERE id=? AND expires>0", millis, id);
+    }
+
     public CompletableFuture<Punishment> activeBan(UUID target, String ip) {
         return first(Database::punishment, "SELECT * FROM punishments WHERE ((target=? AND type IN ('BAN','IPBAN'))"
                         + " OR (type='IPBAN' AND ip<>'' AND ip=?)) AND " + ACTIVE + " ORDER BY id DESC LIMIT 1",

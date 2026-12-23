@@ -12,8 +12,9 @@ Idioma: `language: es|en` en `config.yml` (y `/sg reload`), `/sg lang en`, o el 
 ## Comandos (el permiso es `sysguard.<comando>`)
 | Área | Comandos |
 |---|---|
-| Panel | `/sg [reload\|lang\|maintenance]` |
+| Panel | `/sg [reload\|lang\|maintenance\|restore]` |
 | Staff | `/staffmode` `/vanish` `/freeze` `/sc` `/stafflist` |
+| Cárcel | `/jail` `/unjail` `/setjail` `/deljail` |
 | Sanciones | `/punish` `/ban` `/tempban` `/ipban` `/unban` `/mute` `/tempmute` `/unmute` `/kick` `/warn` `/unwarn` |
 | Información | `/history` `/note` `/alts` `/whois` |
 | Reportes | `/report` `/reports` `/helpop` |
@@ -24,12 +25,38 @@ Idioma: `language: es|en` en `config.yml` (y `/sg reload`), `/sg lang en`, o el 
 `/stp` y `/shere` usan el permiso `sysguard.teleport`.
 
 ### Permisos
+Compatible con LuckPerms.
 - OP tiene todo. `/report` y `/helpop` son para cualquier jugador.
 - `sysguard.helper`: conjunto para moderadores (sin administración, IPs ni sanciones permanentes).
 - `sysguard.*`: todo.
 - `sysguard.weight.<n>`: jerarquía. No se puede actuar sobre alguien de rango igual o superior.
-- `sysguard.exempt`: inmune al staff.
+- `sysguard-exempt.punish`: inmune al staff. `sysguard-exempt.spy` y `sysguard-exempt.alerts`: fuera de spy
+  y de las alertas. Van aparte para que el comodín `sysguard.*` de LuckPerms no los conceda.
 - `sysguard.invsee.modify`: sin él, los inventarios ajenos son de solo lectura.
+
+## Cárcel
+1. Ve a la celda y ejecuta `/setjail` (o el botón del menú).
+2. `/jail <jugador> [duración] <motivo>` o desde `/punish`. `/unjail <jugador>` libera; `/deljail` borra la cárcel.
+
+El preso no lee ni escribe en el chat, no usa comandos (salvo los de `jail.allowed-commands`), no puede salir del
+radio y se le guardan inventario y armadura, que recupera al terminar. Por defecto solo cuenta el tiempo conectado.
+Los mensajes de entrada, salida y muerte del juego, y los que otros plugins envíen directamente, sí le llegan.
+
+## Tiempos en el menú
+Cada sanción con duración ofrece dos tiempos recomendados y uno manual. Edítalos en
+`punishments.suggested-durations` o en `durations` de cada plantilla.
+
+## Mensajes a jugadores y Discord
+Pon tu invitación en `punishments.discord-url` (config.yml). Los avisos de ban, silencio, expulsión, advertencia,
+congelado y mantenimiento están en la sección `notice` de `lang/es.yml` y `lang/en.yml`, y son editables línea a línea.
+En las pantallas de desconexión Minecraft no permite clics; en el chat el enlace sí es clicable.
+
+## Inventarios del modo staff
+Mientras está activo, el inventario se guarda en `staffmode/<uuid>.yml`. Al restaurarlo, el archivo pasa a
+`staffmode/backups/` (las últimas `staffmode.backups` copias por jugador).
+`/sg restore <jugador>` las lista y `/sg restore <jugador> <número>` repone inventario y experiencia
+(requiere `sysguard.admin`). Lo que el jugador llevaba se copia antes, así que se puede deshacer.
+Restaurar una copia antigua puede duplicar objetos que el jugador haya guardado en cofres desde entonces.
 
 ## Archivos
 - `config.yml`: funciones, herramientas, plantillas de sanción, menús, alertas y sonidos.

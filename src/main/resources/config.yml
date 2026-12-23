@@ -14,6 +14,7 @@ staffmode:
   vanish: true              # entrar en vanish al activar / vanish on enable
   night-vision: true
   restore-location: false   # volver a la posición inicial al salir / return on exit
+  backups: 5                # copias de inventario por jugador / inventory backups per player (/sg restore)
   # slot 0-8. enabled: false para quitar una herramienta / to remove a tool
   tools:
     menu:    { slot: 0, material: NETHER_STAR }
@@ -33,9 +34,20 @@ freeze:
   # Se ejecuta si se desconecta congelado ({player}). Vacío = solo avisar.
   # Runs if a frozen player logs out. Empty = alert only.
   logout-command: ""
+  # Cada cuántos segundos se repite el aviso en el chat / chat reminder interval
+  reminder-seconds: 30
+
+jail:
+  radius: 8                   # distancia máxima desde la celda / max distance from the cell
+  count-offline-time: false   # false = solo cuenta el tiempo conectado / only online time counts
+  return-to-previous-location: true
+  # Un preso no puede usar comandos, salvo estos (para plugins de login) / except these
+  allowed-commands: [login, l, register, reg]
 
 punishments:
-  appeal: "discord.gg/tu-servidor"
+  # Tu Discord: aparece en ban, silencio, expulsión, etc. ({discord} en los textos)
+  # Your Discord invite: shown to punished players ({discord} in the texts)
+  discord-url: "https://discord.gg/tu-servidor"
   deny-login-on-error: true   # si la base de datos falla, no dejar entrar / block login if DB fails
   broadcast:                  # true = todos lo ven / everyone sees it; false = solo staff
     ban: true
@@ -43,21 +55,30 @@ punishments:
     mute: true
     kick: false
     warn: false
+    jail: true
   # Acciones al acumular advertencias / actions on warning count
   warn-actions:
     3: "sysguard:tempmute {player} 1h Acumulación de advertencias"
     5: "sysguard:tempban {player} 1d Acumulación de advertencias"
+  # Dos tiempos recomendados en el menú (el tercer botón es manual).
+  # Two suggested durations in the menu (the third button is manual).
+  suggested-durations:
+    ban:   [1d, 7d]
+    ipban: [30d, perm]
+    mute:  [30m, 1d]
+    jail:  [15m, 1h]
   # Plantillas del menú. El nombre se define en lang (templates.<id>).
-  # type: ban | ipban | mute | kick | warn      duration: 30m, 1h, 7d, 1mo, perm
+  # type: ban | ipban | mute | jail | kick | warn      durations: [30m, 1h, 7d, 1mo, perm]
   templates:
-    hacks:       { type: ban,  duration: 30d,  material: DIAMOND_SWORD }
-    xray:        { type: ban,  duration: 14d,  material: DIAMOND_ORE }
-    duping:      { type: ban,  duration: perm, material: CHEST }
-    griefing:    { type: ban,  duration: 7d,   material: TNT }
-    evasion:     { type: ipban, duration: perm, material: BARRIER }
-    advertising: { type: mute, duration: 7d,   material: OAK_SIGN }
-    insults:     { type: mute, duration: 2h,   material: PAPER }
-    spam:        { type: mute, duration: 30m,  material: STRING }
+    hacks:       { type: ban,  durations: [14d, 30d], material: DIAMOND_SWORD }
+    xray:        { type: ban,  durations: [7d, 14d], material: DIAMOND_ORE }
+    duping:      { type: ban,  durations: [30d, perm], material: CHEST }
+    griefing:    { type: ban,  durations: [3d, 7d], material: TNT }
+    evasion:     { type: ipban, durations: [30d, perm], material: BARRIER }
+    advertising: { type: mute, durations: [1d, 7d], material: OAK_SIGN }
+    insults:     { type: mute, durations: [2h, 1d], material: PAPER }
+    spam:        { type: mute, durations: [30m, 2h], material: STRING }
+    minor-grief: { type: jail, durations: [15m, 1h], material: IRON_BARS }
     disrespect:  { type: warn, material: YELLOW_DYE }
     afk-farm:    { type: kick, material: FISHING_ROD }
 
@@ -131,6 +152,7 @@ menus:
     commandspy:  { slot: 33, material: SPYGLASS }
     socialspy:   { slot: 34, material: BOOK }
     maintenance: { slot: 39, material: REDSTONE_TORCH }
+    setjail:     { slot: 40, material: IRON_BARS }
     language:    { slot: 41, material: GLOBE_BANNER_PATTERN }
   player:
     punish:   { slot: 19, material: ANVIL }
@@ -151,6 +173,7 @@ menus:
     MUTE: WRITABLE_BOOK
     KICK: LEATHER_BOOTS
     WARN: YELLOW_DYE
+    JAIL: IRON_BARS
   reports:
     icons:
       OPEN: PAPER

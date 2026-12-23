@@ -30,6 +30,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -53,7 +54,11 @@ public final class StaffListener implements Listener {
 
     private StaffService staff() { return plugin.staff(); }
 
-    private boolean locked(Player p) { return staff().isFrozen(p.getUniqueId()) || staff().onDuty(p); }
+    private boolean locked(Player p) { return restrained(p) || staff().onDuty(p); }
+
+    private boolean restrained(Player p) {
+        return staff().isFrozen(p.getUniqueId()) || plugin.jail().isJailed(p.getUniqueId());
+    }
 
     // ---- Conexión ----
     @EventHandler(priority = EventPriority.HIGH)
@@ -68,14 +73,15 @@ public final class StaffListener implements Listener {
                 return;
             }
             if (plugin.getConfig().getBoolean("maintenance.enabled") && !allowedInMaintenance(id, event.getName())) {
-                event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, plugin.lang().text("maintenance.kick"));
+                event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, plugin.lang().block("notice.maintenance"));
                 return;
             }
             plugin.punishments().putMute(id, plugin.db().activeMute(id).get(8, TimeUnit.SECONDS));
+            plugin.jail().cache(id, plugin.db().activeJail(id).get(8, TimeUnit.SECONDS));
         } catch (Exception e) {
             plugin.getLogger().warning("Comprobación de acceso fallida / Login check failed: " + e);
             if (plugin.getConfig().getBoolean("punishments.deny-login-on-error", true)) {
-                event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, plugin.lang().text("screen.error"));
+                event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, plugin.lang().block("notice.login-error"));
             }
         }
     }
@@ -98,6 +104,7 @@ public final class StaffListener implements Listener {
         Player p = event.getPlayer();
         remember(p);
         staff().handleJoin(p);
+        plugin.jail().handleJoin(p);
         plugin.then(plugin.db().alts(p.getUniqueId()), alts -> {
             if (!alts.isEmpty() && plugin.getConfig().getBoolean("alerts.alts", true)) {
                 plugin.notifyStaff("sysguard.alerts", "alert.alts", "player", p.getName(), "alts",
@@ -132,6 +139,7 @@ public final class StaffListener implements Listener {
         if (staff().isVanished(p.getUniqueId())) event.quitMessage(null);
         remember(p);
         staff().handleQuit(p);
+        plugin.jail().handleQuit(p);
         INSPECTING.remove(p.getUniqueId());
         CLICKS.remove(p.getUniqueId());
         mining.keySet().removeIf(k -> k.startsWith(p.getUniqueId().toString()));
@@ -141,7 +149,7 @@ public final class StaffListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onInteract(PlayerInteractEvent event) {
         Player p = event.getPlayer();
-        if (staff().isFrozen(p.getUniqueId())) {
+        if (restrained(p)) {
             event.setCancelled(true);
             return;
         }
@@ -182,7 +190,7 @@ public final class StaffListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onInteractEntity(PlayerInteractEntityEvent event) {
         Player p = event.getPlayer();
-        if (staff().isFrozen(p.getUniqueId())) {
+        if (restrained(p)) {
             event.setCancelled(true);
             return;
         }
@@ -222,6 +230,25 @@ public final class StaffListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
+    public void onJailMove(PlayerMoveEvent event) {
+        if (plugin.jail().isJailed(event.getPlayer().getUniqueId())) plugin.jail().keepInside(event.getPlayer());
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onJailTeleport(PlayerTeleportEvent event) {
+        var cause = event.getCause();
+        if (plugin.jail().isJailed(event.getPlayer().getUniqueId())
+                && cause != PlayerTeleportEvent.TeleportCause.PLUGIN
+                && cause != PlayerTeleportEvent.TeleportCause.COMMAND) event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onRespawn(PlayerRespawnEvent event) {
+        Location jail = plugin.jail().location();
+        if (jail != null && plugin.jail().isJailed(event.getPlayer().getUniqueId())) event.setRespawnLocation(jail);
+    }
+
+    @EventHandler(ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         if (locked(event.getPlayer())) {
             event.setCancelled(true);
@@ -233,7 +260,7 @@ public final class StaffListener implements Listener {
     private void xray(Player p, Material type) {
         int limit = plugin.getConfig().getInt("alerts.xray.blocks." + type.name(), 0);
         if (limit <= 0 || !plugin.getConfig().getBoolean("alerts.xray.enabled", true)
-                || p.hasPermission("sysguard.alerts.exempt")) return;
+                || p.hasPermission("sysguard-exempt.alerts")) return;
         long window = plugin.getConfig().getLong("alerts.xray.window-seconds", 300) * 1000;
         long now = System.currentTimeMillis();
         long[] data = mining.computeIfAbsent(p.getUniqueId() + type.name(), k -> new long[]{now, 0});
@@ -289,7 +316,7 @@ public final class StaffListener implements Listener {
     @EventHandler
     public void onDeath(PlayerDeathEvent event) {
         Player p = event.getEntity();
-        if (staff().onDuty(p)) {
+        if (staff().onDuty(p) || plugin.jail().isJailed(p.getUniqueId())) {
             event.setKeepInventory(true);
             event.getDrops().clear();
             event.setKeepLevel(true);

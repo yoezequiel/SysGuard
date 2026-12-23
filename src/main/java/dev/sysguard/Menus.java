@@ -120,6 +120,11 @@ public final class Menus {
                 main(p);
             }, () -> main(p));
         });
+        button(p, menu, "main", "setjail", "sysguard.setjail",
+                () -> confirm(p, lang().raw("menu.main.setjail.name"), () -> {
+                    run(p, "setjail");
+                    main(p);
+                }, () -> main(p)));
         button(p, menu, "main", "language", "sysguard.admin", () -> {
             run(p, "sysguard lang " + (lang().code().equals("es") ? "en" : "es"));
             main(p);
@@ -208,46 +213,101 @@ public final class Menus {
                     plugin.getLogger().warning("Tipo no válido / Invalid type: " + base);
                     continue;
                 }
-                long duration = Util.parseDuration(plugin.getConfig().getString(base + ".duration", "perm"));
-                if (duration < 0 || !p.hasPermission(Punishments.permission(type, duration))) continue;
+                List<Long> times = suggestions(p, type, base);
+                if (Punishments.isTimed(type) ? !canUse(p, type) : !p.hasPermission(Punishments.permission(type, 0))) {
+                    continue;
+                }
                 String title = lang().raw("templates." + id);
                 if (title.equals("templates." + id)) title = id;
                 String reason = PlainTextComponentSerializer.plainText()
                         .serialize(MiniMessage.miniMessage().deserialize(title));
-                boolean timed = type != Type.WARN && type != Type.KICK;
+                String shown = Punishments.isTimed(type)
+                        ? String.join(" / ", times.stream().map(lang()::duration).toArray(String[]::new)) : "-";
                 menu.set(slot++, Compat.item(material(base + ".material", "PAPER"),
                         lang().text("menu.punish.template.name", "template", reason),
                         lang().lines("menu.punish.template.lore", "type", lang().raw("type." + type.name()),
-                                "duration", timed ? lang().duration(duration) : "-")),
-                        c -> confirm(p, lang().raw("type." + type.name()) + " " + name, () -> {
-                            p.closeInventory();
-                            plugin.punishments().resolve(p, name,
-                                    t -> plugin.punishments().issue(p, t, type, duration, reason));
-                        }, () -> punish(p, name)));
+                                "duration", shown)),
+                        c -> {
+                            if (Punishments.isTimed(type)) {
+                                durations(p, name, type, times, time -> apply(p, name, type, time, reason));
+                            } else {
+                                confirmPunish(p, name, type, 0, reason);
+                            }
+                        });
             }
         }
-        custom(p, menu, name, "ban", Type.BAN, 37, "IRON_SWORD", true);
-        custom(p, menu, name, "mute", Type.MUTE, 39, "WRITABLE_BOOK", true);
-        custom(p, menu, name, "warn", Type.WARN, 41, "YELLOW_DYE", false);
-        custom(p, menu, name, "kick", Type.KICK, 43, "LEATHER_BOOTS", false);
+        custom(p, menu, name, "ban", Type.BAN, 37, "IRON_SWORD");
+        custom(p, menu, name, "ipban", Type.IPBAN, 38, "BARRIER");
+        custom(p, menu, name, "mute", Type.MUTE, 39, "WRITABLE_BOOK");
+        custom(p, menu, name, "jail", Type.JAIL, 40, "IRON_BARS");
+        custom(p, menu, name, "warn", Type.WARN, 42, "YELLOW_DYE");
+        custom(p, menu, name, "kick", Type.KICK, 43, "LEATHER_BOOTS");
         back(menu, () -> player(p, name));
         open(p, menu);
     }
 
-    private void custom(Player p, Menu menu, String name, String id, Type type, int slot, String icon, boolean timed) {
-        if (!p.hasPermission("sysguard." + id) && !(timed && p.hasPermission("sysguard.temp" + id))) return;
-        menu.set(slot, icon("punish", id, icon),
-                c -> plugin.chat().prompt(p, timed ? "prompt.timed" : "prompt.reason", input -> {
-                    String[] parts = input.split(" ", 2);
-                    long duration = timed ? Util.parseDuration(parts[0]) : 0;
-                    String reason = !timed ? input : parts.length > 1 ? parts[1] : "";
-                    if (duration < 0) {
-                        lang().send(p, "error.duration");
-                        return;
-                    }
-                    plugin.punishments().resolve(p, name,
-                            t -> plugin.punishments().issue(p, t, type, duration, reason));
+    /** Puede usar el tipo con alguna duración. */
+    private boolean canUse(Player p, Type type) {
+        return p.hasPermission(Punishments.permission(type, 0)) || p.hasPermission(Punishments.permission(type, 1));
+    }
+
+    private boolean allowed(Player p, Type type, long time) {
+        return p.hasPermission(Punishments.permission(type, time))
+                && (time > 0 || p.hasPermission("sysguard.punish.permanent"));
+    }
+
+    /** Los dos tiempos recomendados: los de la plantilla o, si no tiene, los del tipo. */
+    private List<Long> suggestions(Player p, Type type, String template) {
+        if (!Punishments.isTimed(type)) return List.of();
+        List<String> values = template == null ? List.of()
+                : plugin.getConfig().getStringList(template + ".durations");
+        if (values.isEmpty()) {
+            values = plugin.getConfig().getStringList("punishments.suggested-durations."
+                    + type.name().toLowerCase(Locale.ROOT));
+        }
+        return values.stream().map(Util::parseDuration).filter(t -> t >= 0 && allowed(p, type, t)).limit(2).toList();
+    }
+
+    private void durations(Player p, String name, Type type, List<Long> times, Consumer<Long> pick) {
+        Menu menu = create("duration", 3, "player", name, "type", lang().raw("type." + type.name()));
+        int[] slots = {11, 13};
+        for (int i = 0; i < times.size(); i++) {
+            long time = times.get(i);
+            menu.set(slots[i], icon("duration", "suggested", "CLOCK", "duration", lang().duration(time)),
+                    c -> pick.accept(time));
+        }
+        menu.set(15, icon("duration", "custom", "NAME_TAG"),
+                c -> plugin.chat().prompt(p, "prompt.duration", input -> {
+                    long time = Util.parseDuration(input);
+                    if (time < 0) lang().send(p, "error.duration");
+                    else pick.accept(time);
                 }));
+        back(menu, () -> punish(p, name));
+        open(p, menu);
+    }
+
+    private void apply(Player p, String name, Type type, long duration, String reason) {
+        confirmPunish(p, name, type, duration, reason);
+    }
+
+    private void confirmPunish(Player p, String name, Type type, long duration, String reason) {
+        String what = lang().raw("type." + type.name()) + " " + name
+                + (Punishments.isTimed(type) ? " (" + lang().duration(duration) + ")" : "");
+        confirm(p, what, () -> {
+            p.closeInventory();
+            plugin.punishments().resolve(p, name, t -> plugin.punishments().issue(p, t, type, duration, reason));
+        }, () -> punish(p, name));
+    }
+
+    /** Sanción manual: primero el tiempo (si tiene) y después el motivo por chat. */
+    private void custom(Player p, Menu menu, String name, String id, Type type, int slot, String icon) {
+        if (!canUse(p, type)) return;
+        Consumer<Long> askReason = time -> plugin.chat().prompt(p, "prompt.reason",
+                reason -> confirmPunish(p, name, type, time, reason));
+        menu.set(slot, icon("punish", id, icon), c -> {
+            if (Punishments.isTimed(type)) durations(p, name, type, suggestions(p, type, null), askReason);
+            else askReason.accept(0L);
+        });
     }
 
     // ---- Historial y sanciones activas ----

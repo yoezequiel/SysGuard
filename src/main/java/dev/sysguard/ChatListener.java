@@ -11,6 +11,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.server.BroadcastMessageEvent;
 
 import java.util.List;
 import java.util.Locale;
@@ -53,7 +54,7 @@ public final class ChatListener implements Listener {
     public void clear(String staff) {
         Component blank = Component.text(" ");
         for (Player p : Bukkit.getOnlinePlayers()) {
-            if (p.hasPermission("sysguard.chat.bypass")) continue;
+            if (p.hasPermission("sysguard.chat.bypass") || plugin.jail().isJailed(p.getUniqueId())) continue;
             for (int i = 0; i < 100; i++) p.sendMessage(blank);
         }
         Bukkit.broadcast(plugin.lang().prefixed("chat.cleared", "staff", staff));
@@ -80,7 +81,7 @@ public final class ChatListener implements Listener {
     public void staffMessage(String sender, String message) {
         Component out = plugin.lang().text("staffchat.format", "player", sender, "message", message);
         for (Player p : Bukkit.getOnlinePlayers()) {
-            if (p.hasPermission("sysguard.staffchat")) p.sendMessage(out);
+            if (p.hasPermission("sysguard.staffchat") && !plugin.jail().isJailed(p.getUniqueId())) p.sendMessage(out);
         }
         Bukkit.getConsoleSender().sendMessage(out);
     }
@@ -97,6 +98,11 @@ public final class ChatListener implements Listener {
         Player p = event.getPlayer();
         UUID id = p.getUniqueId();
         String text = PlainTextComponentSerializer.plainText().serialize(event.message());
+        if (plugin.jail().isJailed(id)) {
+            event.setCancelled(true);
+            plugin.lang().send(p, "jail.blocked");
+            return;
+        }
 
         Consumer<String> prompt = prompts.remove(id);
         if (prompt != null) {
@@ -128,8 +134,7 @@ public final class ChatListener implements Listener {
         Punishment mute = plugin.punishments().mute(id);
         if (mute != null) {
             event.setCancelled(true);
-            plugin.lang().send(p, "punish.you-muted", "reason", mute.reason(),
-                    "duration", plugin.punishments().remaining(mute));
+            plugin.punishments().tell(p, "notice.mute-blocked", mute);
             return;
         }
         if (p.hasPermission("sysguard.chat.bypass")) return;
@@ -166,6 +171,40 @@ public final class ChatListener implements Listener {
         lastText.put(id, normalized);
     }
 
+    /** Los presos no leen el chat. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onViewers(AsyncChatEvent event) {
+        event.viewers().removeIf(v -> v instanceof Player p && plugin.jail().isJailed(p.getUniqueId()));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onBroadcast(BroadcastMessageEvent event) {
+        event.getRecipients().removeIf(v -> v instanceof Player p && plugin.jail().isJailed(p.getUniqueId()));
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onJailedCommand(PlayerCommandPreprocessEvent event) {
+        Player p = event.getPlayer();
+        String[] parts = event.getMessage().substring(1).split(" ", 3);
+        String label = parts[0].toLowerCase(Locale.ROOT);
+        label = label.substring(label.indexOf(':') + 1);
+        if (plugin.jail().isJailed(p.getUniqueId())) {
+            if (!contains(plugin.getConfig().getStringList("jail.allowed-commands"), label)) {
+                event.setCancelled(true);
+                plugin.lang().send(p, "jail.blocked");
+            }
+            return;
+        }
+        // Tampoco reciben mensajes privados.
+        if (parts.length > 1 && contains(plugin.getConfig().getStringList("chat.private-commands"), label)) {
+            Player target = Bukkit.getPlayerExact(parts[1]);
+            if (target != null && plugin.jail().isJailed(target.getUniqueId())) {
+                event.setCancelled(true);
+                plugin.lang().send(p, "jail.cannot-message", "player", target.getName());
+            }
+        }
+    }
+
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onCommand(PlayerCommandPreprocessEvent event) {
         Player p = event.getPlayer();
@@ -183,13 +222,12 @@ public final class ChatListener implements Listener {
         Punishment mute = plugin.punishments().mute(p.getUniqueId());
         if (mute != null && (social || contains(plugin.getConfig().getStringList("chat.muted-commands"), label))) {
             event.setCancelled(true);
-            plugin.lang().send(p, "punish.you-muted", "reason", mute.reason(),
-                    "duration", plugin.punishments().remaining(mute));
+            plugin.punishments().tell(p, "notice.mute-blocked", mute);
             return;
         }
         // No se espían comandos de autenticación (contraseñas).
         if (contains(plugin.getConfig().getStringList("spy.ignored-commands"), label)
-                || p.hasPermission("sysguard.spy.exempt")) return;
+                || p.hasPermission("sysguard-exempt.spy")) return;
         spy(commandSpy, p, "spy.command-format", line);
         if (social) spy(socialSpy, p, "spy.social-format", line);
     }
