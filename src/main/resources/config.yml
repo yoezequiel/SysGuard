@@ -1,0 +1,157 @@
+# ============================================================
+#  SysGuard — configuración / configuration
+#  Recarga / reload:  /sg reload
+# ============================================================
+
+# Idioma / Language: es | en     (también / also: /sg lang en)
+language: es
+
+# Comandos desactivados / disabled commands. Ej: [speed, god]
+disabled-commands: []
+
+staffmode:
+  gamemode: SURVIVAL        # SURVIVAL, CREATIVE, ADVENTURE, SPECTATOR
+  vanish: true              # entrar en vanish al activar / vanish on enable
+  night-vision: true
+  restore-location: false   # volver a la posición inicial al salir / return on exit
+  # slot 0-8. enabled: false para quitar una herramienta / to remove a tool
+  tools:
+    menu:    { slot: 0, material: NETHER_STAR }
+    players: { slot: 1, material: COMPASS }
+    inspect: { slot: 2, material: BOOK }
+    freeze:  { slot: 3, material: PACKED_ICE }
+    invsee:  { slot: 4, material: CHEST }
+    cps:     { slot: 7, material: CLOCK, enabled: false }   # activar y cambiar slot si se usa
+    random:  { slot: 6, material: ENDER_PEARL }
+    reports: { slot: 7, material: PAPER }
+    vanish:  { slot: 5, material: LIME_DYE }
+    exit:    { slot: 8, material: RED_DYE }
+
+freeze:
+  # Comandos permitidos estando congelado / allowed while frozen
+  allowed-commands: [msg, tell, r, reply, helpop, login]
+  # Se ejecuta si se desconecta congelado ({player}). Vacío = solo avisar.
+  # Runs if a frozen player logs out. Empty = alert only.
+  logout-command: ""
+
+punishments:
+  appeal: "discord.gg/tu-servidor"
+  deny-login-on-error: true   # si la base de datos falla, no dejar entrar / block login if DB fails
+  broadcast:                  # true = todos lo ven / everyone sees it; false = solo staff
+    ban: true
+    ipban: false
+    mute: true
+    kick: false
+    warn: false
+  # Acciones al acumular advertencias / actions on warning count
+  warn-actions:
+    3: "sysguard:tempmute {player} 1h Acumulación de advertencias"
+    5: "sysguard:tempban {player} 1d Acumulación de advertencias"
+  # Plantillas del menú. El nombre se define en lang (templates.<id>).
+  # type: ban | ipban | mute | kick | warn      duration: 30m, 1h, 7d, 1mo, perm
+  templates:
+    hacks:       { type: ban,  duration: 30d,  material: DIAMOND_SWORD }
+    xray:        { type: ban,  duration: 14d,  material: DIAMOND_ORE }
+    duping:      { type: ban,  duration: perm, material: CHEST }
+    griefing:    { type: ban,  duration: 7d,   material: TNT }
+    evasion:     { type: ipban, duration: perm, material: BARRIER }
+    advertising: { type: mute, duration: 7d,   material: OAK_SIGN }
+    insults:     { type: mute, duration: 2h,   material: PAPER }
+    spam:        { type: mute, duration: 30m,  material: STRING }
+    disrespect:  { type: warn, material: YELLOW_DYE }
+    afk-farm:    { type: kick, material: FISHING_ROD }
+
+reports:
+  cooldown-seconds: 60
+  teleport-on-claim: true
+
+chat:
+  slowmode-seconds: 0
+  block-repeated: true
+  blocked-words: []          # ej / e.g. [palabra1, palabra2]
+  # Mensajes privados: bloqueados si está silenciado y visibles en socialspy
+  private-commands: [msg, tell, w, r, reply, whisper, m, pm]
+  # También bloqueados al silenciado / also blocked for muted players
+  muted-commands: [me, say, teammsg, tm, mail]
+
+staffchat:
+  prefix: "#"                # "#hola" en el chat va al staff; "" para desactivar
+
+spy:
+  # Nunca se muestran (contraseñas) / never shown (passwords)
+  ignored-commands: [login, l, register, reg, changepassword, changepass, cp, "2fa", auth]
+
+alerts:
+  alts: true
+  xray:
+    enabled: true
+    window-seconds: 300
+    blocks:                  # aviso cada N bloques en la ventana / alert every N blocks
+      DIAMOND_ORE: 12
+      DEEPSLATE_DIAMOND_ORE: 12
+      ANCIENT_DEBRIS: 6
+      EMERALD_ORE: 12
+
+maintenance:
+  enabled: false
+  allowed-players: []        # además de OPs y staff / besides OPs and staff
+
+audit:
+  file: true                 # plugins/SysGuard/logs/actions.log
+  discord-webhook: ""
+
+cps-test-seconds: 10
+
+# Claves de sonido de Minecraft; "" para silenciar
+sounds:
+  click: "minecraft:ui.button.click"
+  alert: "minecraft:block.note_block.pling"
+  warn: "minecraft:block.anvil.land"
+  toggle-on: "minecraft:block.beacon.activate"
+  toggle-off: "minecraft:block.beacon.deactivate"
+
+menus:
+  filler: GRAY_STAINED_GLASS_PANE   # "" para menús sin relleno
+  common:
+    back:     { material: ARROW }
+    next:     { material: SPECTRAL_ARROW }
+    previous: { material: SPECTRAL_ARROW }
+    empty:    { material: BARRIER }
+  # slot: -1 oculta el botón / hides the button
+  main:
+    rows: 5
+    players:     { slot: 11, material: PLAYER_HEAD }
+    reports:     { slot: 13, material: WRITABLE_BOOK }
+    punishments: { slot: 15, material: ANVIL }
+    staffmode:   { slot: 20, material: DIAMOND_CHESTPLATE }
+    vanish:      { slot: 22, material: ENDER_EYE }
+    chat:        { slot: 24, material: OAK_SIGN }
+    stafflist:   { slot: 29, material: CLOCK }
+    server:      { slot: 31, material: COMPARATOR }
+    commandspy:  { slot: 33, material: SPYGLASS }
+    socialspy:   { slot: 34, material: BOOK }
+    maintenance: { slot: 39, material: REDSTONE_TORCH }
+    language:    { slot: 41, material: GLOBE_BANNER_PATTERN }
+  player:
+    punish:   { slot: 19, material: ANVIL }
+    history:  { slot: 20, material: BOOK }
+    notes:    { slot: 21, material: PAPER }
+    alts:     { slot: 22, material: SKELETON_SKULL }
+    freeze:   { slot: 23, material: PACKED_ICE }
+    invsee:   { slot: 24, material: CHEST }
+    endersee: { slot: 25, material: ENDER_CHEST }
+    teleport: { slot: 29, material: ENDER_PEARL }
+    bring:    { slot: 30, material: LEAD }
+    heal:     { slot: 31, material: GOLDEN_APPLE }
+    cps:      { slot: 32, material: CLOCK }
+    clear:    { slot: 33, material: LAVA_BUCKET }
+  punishment-icons:
+    BAN: IRON_SWORD
+    IPBAN: BARRIER
+    MUTE: WRITABLE_BOOK
+    KICK: LEATHER_BOOTS
+    WARN: YELLOW_DYE
+  reports:
+    icons:
+      OPEN: PAPER
+      CLAIMED: FILLED_MAP

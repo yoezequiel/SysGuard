@@ -1,0 +1,401 @@
+# English texts. MiniMessage format. {x} = values filled in by the plugin.
+"prefix": "<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient> <dark_gray>» <reset>"
+"date-format": "yyyy-MM-dd HH:mm"
+"permanent": "Permanent"
+"no-reason": "No reason"
+"reloaded": "<green>Configuration reloaded."
+"language-changed": "<green>Language changed to <white>English</white>."
+"error":
+  "no-permission": "<red>You don't have permission."
+  "players-only": "<red>Players only."
+  "unknown-player": "<red>Player <white>{player}</white> has never joined."
+  "offline": "<red><white>{player}</white> is not online."
+  "self": "<red>You can't do that to yourself."
+  "hierarchy": "<red>You can't target <white>{player}</white>: equal or higher rank."
+  "no-ip": "<red>No recorded IP for <white>{player}</white>."
+  "no-permanent": "<red>You can't issue permanent punishments."
+  "not-banned": "<red><white>{player}</white> is not banned."
+  "not-muted": "<red><white>{player}</white> is not muted."
+  "ip-not-banned": "<red>That IP is not banned."
+  "not-found": "<red>Not found or already closed: #{id}"
+  "duration": "<red>Invalid duration. E.g. 30m, 2h, 7d, perm"
+  "disabled": "<red>Command disabled."
+  "on-duty": "<red><white>{player}</white> is in staff mode."
+"usage":
+  "ban": "<red>Usage: <white>/ban <player> [duration] <reason>"
+  "tempban": "<red>Usage: <white>/tempban <player> <duration> <reason>"
+  "ipban": "<red>Usage: <white>/ipban <player> [duration] <reason>"
+  "mute": "<red>Usage: <white>/mute <player> [duration] <reason>"
+  "tempmute": "<red>Usage: <white>/tempmute <player> <duration> <reason>"
+  "kick": "<red>Usage: <white>/kick <player> <reason>"
+  "warn": "<red>Usage: <white>/warn <player> <reason>"
+  "unban": "<red>Usage: <white>/unban <player|ip>"
+  "unmute": "<red>Usage: <white>/unmute <player>"
+  "unwarn": "<red>Usage: <white>/unwarn <id>"
+  "freeze": "<red>Usage: <white>/freeze <player>"
+  "history": "<red>Usage: <white>/history <player>"
+  "report": "<red>Usage: <white>/report <player> <reason>"
+  "reports": "<red>Usage: <white>/reports [claim|close|reject] [id]"
+  "helpop": "<red>Usage: <white>/helpop <message>"
+  "note": "<red>Usage: <white>/note <player> [add <text> | del <id>]"
+  "invsee": "<red>Usage: <white>/invsee <player>"
+  "endersee": "<red>Usage: <white>/endersee <player>"
+  "clearinv": "<red>Usage: <white>/clearinv <player>"
+  "alts": "<red>Usage: <white>/alts <player>"
+  "whois": "<red>Usage: <white>/whois <player>"
+  "chat": "<red>Usage: <white>/chat [clear|mute|slow <seconds>]"
+  "spy": "<red>Usage: <white>/spy <commands|social>"
+  "cps": "<red>Usage: <white>/cps <player>"
+  "stp": "<red>Usage: <white>/stp <player>"
+  "shere": "<red>Usage: <white>/shere <player>"
+  "gm": "<red>Usage: <white>/gm <mode> [player]"
+  "speed": "<red>Usage: <white>/speed <1-10>"
+  "broadcast": "<red>Usage: <white>/broadcast <message>"
+  "lang": "<red>Usage: <white>/sg lang <es|en>"
+"help": ["<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient> <gray>— help", "<aqua>/sg <gray>main menu", "<aqua>/staffmode /vanish /freeze /sc", "<aqua>/punish /ban /tempban /ipban /mute /tempmute /kick /warn", "<aqua>/unban /unmute /unwarn /history /note /alts /whois", "<aqua>/reports /report /helpop /chat /spy /stafflist", "<aqua>/invsee /endersee /clearinv /stp /shere /cps", "<aqua>/gm /fly /heal /feed /god /speed /bc", "<aqua>/sg reload | lang <es|en> | maintenance <on|off>"]
+"staffmode":
+  "enabled": "<green>Staff mode <bold>enabled</bold>."
+  "disabled": "<gray>Staff mode disabled. Inventory restored."
+  "recovered": "<green>Your previous inventory was recovered."
+  "save-error": "<red>Couldn't save your inventory; staff mode cancelled."
+  "use-on-player": "<gray>Right-click a player."
+  "nobody": "<red>No players to teleport to."
+"vanish":
+  "enabled": "<green>You are now vanished."
+  "disabled": "<gray>You are visible again."
+  "actionbar": "<aqua>● Vanished"
+  "notify-on": "<gray><white>{player}</white> vanished."
+  "notify-off": "<gray><white>{player}</white> is visible again."
+"freeze":
+  "title": "<aqua><bold>FROZEN"
+  "subtitle": "<white>Do not log out"
+  "message": ["<red><bold>You have been frozen by staff.</bold>", "<gray>Follow their instructions. Logging out may get you punished."]
+  "released": "<green>You can move again."
+  "blocked": "<red>You can't use that command while frozen."
+  "chat-sent": "<gray>Only staff can see your message."
+  "notify-on": "<gray><white>{staff}</white> froze <white>{player}</white>."
+  "notify-off": "<gray><white>{staff}</white> unfroze <white>{player}</white>."
+  "logout": "<red>⚠ <white>{player}</white> logged out while frozen."
+"punish":
+  "you-muted": "<red>You are muted. Reason: <white>{reason}</white> · Remaining: <white>{duration}</white>"
+  "you-warned": "<yellow>⚠ Warning from <white>{staff}</white>: <white>{reason}"
+  "revoked": "<green>Punishment #{id} of <white>{player}</white> revoked."
+  "ip-pardoned": "<green>IP unbanned."
+"broadcast":
+  "ban": "<white>{player} <red>was banned <gray>by <white>{staff}</white> (<white>{duration}</white>): <white>{reason}"
+  "ipban": "<white>{player} <red>was IP banned <gray>by <white>{staff}</white> (<white>{duration}</white>): <white>{reason}"
+  "mute": "<white>{player} <red>was muted <gray>by <white>{staff}</white> (<white>{duration}</white>): <white>{reason}"
+  "kick": "<white>{player} <red>was kicked <gray>by <white>{staff}</white>: <white>{reason}"
+  "warn": "<white>{player} <red>was warned <gray>by <white>{staff}</white>: <white>{reason}"
+  "unban": "<gray><white>{player}</white> was unbanned by <white>{staff}</white>."
+  "unmute": "<gray><white>{player}</white> was unmuted by <white>{staff}</white>."
+  "message": "<newline> <gradient:#22d3ee:#818cf8><bold>ANNOUNCEMENT</bold></gradient> <white>{message}<newline>"
+"screen":
+  "ban": ["<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient>", "", "<red>You are banned", "", "<gray>Reason: <white>{reason}", "<gray>Staff: <white>{staff}", "<gray>Remaining: <white>{duration}", "<gray>ID: <white>#{id}", "", "<gray>Appeals: <aqua>{appeal}"]
+  "kick": ["<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient>", "", "<red>You were kicked", "", "<gray>Reason: <white>{reason}", "<gray>Staff: <white>{staff}"]
+  "error": "<red>Couldn't verify your account. Try again."
+"maintenance":
+  "kick": "<yellow>Server under maintenance. Come back soon."
+  "on": "<yellow><white>{staff}</white> enabled maintenance mode."
+  "off": "<green><white>{staff}</white> disabled maintenance mode."
+"chat":
+  "muted": "<red>Chat was muted by <white>{staff}</white>."
+  "unmuted": "<green>Chat was unmuted by <white>{staff}</white>."
+  "slow": "<gray>Slow mode: <white>{seconds}s</white> (<white>{staff}</white>)."
+  "cleared": "<gray>Chat cleared by <white>{staff}</white>."
+  "is-muted": "<red>Chat is muted."
+  "wait": "<red>Wait <white>{time}</white> before chatting again."
+  "repeated": "<red>Don't repeat the same message."
+  "blocked": "<red>Your message contains blocked words."
+"staffchat":
+  "format": "<dark_aqua>[Staff] <aqua>{player}<dark_gray>: <white>{message}"
+  "on": "<green>Staff chat enabled."
+  "off": "<gray>Staff chat disabled."
+"spy":
+  "command-on": "<green>CommandSpy enabled."
+  "command-off": "<gray>CommandSpy disabled."
+  "social-on": "<green>SocialSpy enabled."
+  "social-off": "<gray>SocialSpy disabled."
+  "command-format": "<dark_gray>[Spy] <gray>{player}: /{command}"
+  "social-format": "<dark_purple>[Social] <light_purple>{player}: <gray>/{command}"
+"report":
+  "sent": "<green>Report about <white>{player}</white> sent. Thank you!"
+  "cooldown": "<red>Wait <white>{time}</white> before reporting again."
+  "new": "<yellow><click:run_command:'/sysguard:reports'><hover:show_text:'Open reports'>Report #{id}: <white>{reporter}</white> → <white>{player}</white>: {reason}</hover></click>"
+  "pending": "<yellow>Pending reports: <white>{count}</white> <click:run_command:'/sysguard:reports'><aqua>[View]</click>"
+  "line": "<gray>#{id} <white>{reporter} → {player}<gray>: {reason}"
+  "claimed": "<gray><white>{staff}</white> claimed report #{id} ({player})."
+  "closed": "<green><white>{staff}</white> resolved report #{id} ({player})."
+  "rejected": "<gray><white>{staff}</white> rejected report #{id} ({player})."
+  "claimed-reporter": "<gray>A staff member is reviewing your report about {player}."
+  "closed-reporter": "<green>Your report about {player} was resolved."
+  "rejected-reporter": "<gray>Your report about {player} was rejected."
+"helpop":
+  "staff": "<gold>[HelpOp] <white>{player}<gray>: <white>{message}"
+  "sent": "<green>Message sent to staff."
+"history":
+  "header": "<gray>History of <white>{player}</white> ({count}):"
+  "line": "<gray>#{id} <red>{type} <white>{reason} <gray>— {staff}, {date}"
+"note":
+  "added": "<green>Note #{id} added to {player}."
+  "deleted": "<green>Note deleted."
+  "header": "<gray>Notes of <white>{player}</white> ({count}):"
+  "line": "<gray>#{id} <white>{text} <dark_gray>({staff})"
+"alts":
+  "none": "<gray><white>{player}</white> has no linked accounts."
+  "list": "<yellow>Accounts sharing <white>{player}</white>'s IP: <white>{alts}"
+"whois": ["<gradient:#22d3ee:#818cf8><bold>{player}</bold></gradient>", "<gray>UUID: <white>{uuid}", "<gray>IP: <white>{ip}", "<gray>First seen: <white>{first}", "<gray>Last seen: <white>{last}"]
+"stafflist": "<gray>Online staff (<white>{count}</white>): <white>{staff}"
+"teleport":
+  "to": "<gray>Teleported to <white>{player}</white>."
+  "here": "<gray>You brought <white>{player}</white>."
+"player":
+  "cleared": "<green>{player}'s inventory cleared."
+  "speed": "<gray>Speed: <white>{value}"
+  "gamemode": "<gray>{player}: gamemode <white>{mode}"
+  "fly-on": "<green>Flight enabled for {player}."
+  "fly-off": "<gray>Flight disabled for {player}."
+  "healed": "<green>{player} healed."
+  "fed": "<green>{player} fed."
+  "god-on": "<green>God mode enabled for {player}."
+  "god-off": "<gray>God mode disabled for {player}."
+"cps":
+  "start": "<gray>Measuring <white>{player}</white>'s CPS for {seconds}s..."
+  "running": "<red>A test is already running on {player}."
+  "result": "<yellow>{player}: <white>{cps} CPS"
+"alert":
+  "xray": "<gold>⛏ <white>{player}</white> mined <white>{amount} {block}</white> in {time}"
+  "alts": "<gold>⚠ <white>{player}</white> shares IP with: <white>{alts}"
+  "filter": "<gold>⚠ Filter: <white>{player}<gray>: {message}"
+"prompt":
+  "player": "<aqua>Type the player name in chat."
+  "reason": "<aqua>Type the reason in chat."
+  "timed": "<aqua>Type <white>duration reason</white> (e.g. <white>7d hacks</white> or <white>perm dupe</white>)."
+  "note": "<aqua>Type the note in chat."
+  "cancel-hint": "<gray>Type <white>cancel</white> to abort."
+  "cancelled": "<gray>Cancelled."
+  "expired": "<gray>Timed out."
+"type":
+  "BAN": "Ban"
+  "IPBAN": "IP ban"
+  "MUTE": "Mute"
+  "KICK": "Kick"
+  "WARN": "Warning"
+"state":
+  "active": "Active"
+  "revoked": "Revoked"
+  "expired": "Ended"
+  "OPEN": "Open"
+  "CLAIMED": "Claimed"
+  "on": "On"
+  "off": "Off"
+"templates":
+  "hacks": "Hacking"
+  "xray": "X-Ray"
+  "duping": "Item duping"
+  "griefing": "Griefing"
+  "evasion": "Punishment evasion"
+  "advertising": "Advertising"
+  "insults": "Insults"
+  "spam": "Spam"
+  "disrespect": "Disrespect"
+  "afk-farm": "Forbidden AFK farm"
+"tool":
+  "menu":
+    "name": "<gradient:#22d3ee:#818cf8><bold>SysGuard Menu"
+    "lore": ["<gray>Opens the main panel"]
+  "players":
+    "name": "<aqua>Players"
+    "lore": ["<gray>Player list"]
+  "inspect":
+    "name": "<yellow>Inspect"
+    "lore": ["<gray>Click a player"]
+  "freeze":
+    "name": "<aqua>Freeze"
+    "lore": ["<gray>Click a player"]
+  "invsee":
+    "name": "<gold>View inventory"
+    "lore": ["<gray>Click a player"]
+  "cps":
+    "name": "<yellow>CPS test"
+    "lore": ["<gray>Click a player"]
+  "random":
+    "name": "<light_purple>Random TP"
+    "lore": ["<gray>Go to a random player"]
+  "reports":
+    "name": "<yellow>Reports"
+    "lore": ["<gray>Pending reports"]
+  "vanish":
+    "name": "<green>Vanish"
+    "lore": ["<gray>Show or hide"]
+  "exit":
+    "name": "<red>Leave staff mode"
+    "lore": ["<gray>Restores your inventory"]
+"menu":
+  "common":
+    "back":
+      "name": "<aqua><bold>Back"
+      "lore": []
+    "next":
+      "name": "<aqua><bold>Next"
+      "lore": []
+    "previous":
+      "name": "<aqua><bold>Previous"
+      "lore": []
+    "empty":
+      "name": "<red>Nothing here"
+      "lore": []
+  "confirm":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Confirm</bold></gradient>"
+    "yes":
+      "name": "<green><bold>Confirm"
+      "lore": ["<gray>{action}"]
+    "no":
+      "name": "<red><bold>Cancel"
+      "lore": ["<gray>{action}"]
+  "main":
+    "title": "<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient>"
+    "players":
+      "name": "<aqua><bold>Players"
+      "lore": ["<gray>Inspect and punish"]
+    "reports":
+      "name": "<aqua><bold>Reports"
+      "lore": ["<gray>Handle reports"]
+    "punishments":
+      "name": "<aqua><bold>Active punishments"
+      "lore": ["<gray>Bans, mutes and warnings"]
+    "staffmode":
+      "name": "<aqua><bold>Staff mode"
+      "lore": ["<gray>Toggle"]
+    "vanish":
+      "name": "<aqua><bold>Vanish"
+      "lore": ["<gray>Become invisible"]
+    "chat":
+      "name": "<aqua><bold>Chat"
+      "lore": ["<gray>Mute, clear, slow mode"]
+    "stafflist":
+      "name": "<aqua><bold>Online staff"
+      "lore": ["<gray>See who is on duty"]
+    "server":
+      "name": "<aqua><bold>Server"
+      "lore": ["<gray>TPS, memory, entities"]
+    "commandspy":
+      "name": "<aqua><bold>CommandSpy"
+      "lore": ["<gray>See commands"]
+    "socialspy":
+      "name": "<aqua><bold>SocialSpy"
+      "lore": ["<gray>See private messages"]
+    "maintenance":
+      "name": "<aqua><bold>Maintenance"
+      "lore": ["<gray>Staff only access"]
+    "language":
+      "name": "<aqua><bold>Language: English"
+      "lore": ["<gray>Click to switch to Español"]
+  "players":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Players</bold></gradient>"
+    "search":
+      "name": "<aqua><bold>Find player"
+      "lore": ["<gray>Offline too"]
+    "entry":
+      "name": "<aqua><bold>{player}"
+      "lore": ["<gray>Ping: <white>{ping}ms", "<gray>World: <white>{world}", "", "<yellow>Click to manage"]
+  "player":
+    "title": "<gradient:#22d3ee:#818cf8><bold>{player}</bold></gradient>"
+    "info":
+      "name": "<aqua><bold>{player}"
+      "online": ["<green>● Online", "<gray>UUID: <white>{uuid}", "<gray>IP: <white>{ip}", "<gray>World: <white>{world} ({x}, {y}, {z})", "<gray>Gamemode: <white>{gamemode}", "<gray>Health: <white>{health}", "<gray>Ping: <white>{ping}ms"]
+      "offline": ["<red>● Offline", "<gray>UUID: <white>{uuid}", "<gray>IP: <white>{ip}"]
+    "punish":
+      "name": "<aqua><bold>Punish"
+      "lore": ["<gray>Templates or custom"]
+    "history":
+      "name": "<aqua><bold>History"
+      "lore": ["<gray>Past punishments"]
+    "notes":
+      "name": "<aqua><bold>Notes"
+      "lore": ["<gray>Internal staff notes"]
+    "alts":
+      "name": "<aqua><bold>Alt accounts"
+      "lore": ["<gray>Same IP"]
+    "freeze":
+      "name": "<aqua><bold>Freeze / unfreeze"
+      "lore": []
+    "invsee":
+      "name": "<aqua><bold>Inventory"
+      "lore": []
+    "endersee":
+      "name": "<aqua><bold>Ender chest"
+      "lore": []
+    "teleport":
+      "name": "<aqua><bold>Teleport to"
+      "lore": []
+    "bring":
+      "name": "<aqua><bold>Bring here"
+      "lore": []
+    "heal":
+      "name": "<aqua><bold>Heal"
+      "lore": []
+    "cps":
+      "name": "<aqua><bold>CPS test"
+      "lore": []
+    "clear":
+      "name": "<aqua><bold>Clear inventory"
+      "lore": ["<gray><red>Cannot be undone"]
+  "punish":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Punish {player}</bold></gradient>"
+    "template":
+      "name": "<gold><bold>{template}"
+      "lore": ["<gray>Type: <white>{type}", "<gray>Duration: <white>{duration}", "", "<yellow>Click to apply"]
+    "ban":
+      "name": "<aqua><bold>Custom ban"
+      "lore": ["<gray>Type duration and reason"]
+    "mute":
+      "name": "<aqua><bold>Custom mute"
+      "lore": ["<gray>Type duration and reason"]
+    "warn":
+      "name": "<aqua><bold>Custom warning"
+      "lore": ["<gray>Type the reason"]
+    "kick":
+      "name": "<aqua><bold>Custom kick"
+      "lore": ["<gray>Type the reason"]
+  "history":
+    "title": "<gradient:#22d3ee:#818cf8><bold>History: {player}</bold></gradient>"
+  "active":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Active punishments</bold></gradient>"
+  "punishment":
+    "name": "<red><bold>#{id} {type} <white>{player}"
+    "lore": ["<gray>Reason: <white>{reason}", "<gray>Staff: <white>{staff}", "<gray>Date: <white>{date}", "<gray>Expires: <white>{expires}", "<gray>State: <white>{state}"]
+    "revoke": "Revoke punishment"
+  "notes":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Notes: {player}</bold></gradient>"
+    "add":
+      "name": "<aqua><bold>Add note"
+      "lore": []
+    "entry":
+      "name": "<yellow>Note #{id} <gray>— {staff}"
+      "lore": ["<white>{text}", "<gray>{date}", "", "<red>Shift+click to delete"]
+  "reports":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Reports</bold></gradient>"
+    "entry":
+      "name": "<yellow><bold>#{id} <white>{player}"
+      "lore": ["<gray>By: <white>{reporter}", "<gray>Reason: <white>{reason}", "<gray>Date: <white>{date}", "<gray>Status: <white>{status} ({handler})", "", "<green>Click: claim", "<aqua>Right click: resolve", "<yellow>Shift+click: view player", "<red>Shift+right: reject"]
+  "chat":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Chat</bold></gradient>"
+    "mute":
+      "name": "<aqua><bold>Mute chat"
+      "lore": ["<gray>Active: <white>{state}"]
+    "clear":
+      "name": "<aqua><bold>Clear chat"
+      "lore": []
+    "slow":
+      "name": "<aqua><bold>Slow mode"
+      "lore": ["<gray>Current: <white>{seconds}s", "<gray>Click: cycle · Right: off"]
+  "stafflist":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Online staff</bold></gradient>"
+    "entry":
+      "lore": ["<gray>Staff mode: <white>{duty}", "<gray>Vanish: <white>{vanish}", "", "<yellow>Click to teleport"]
+  "server":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Server</bold></gradient>"
+    "stats":
+      "name": "<aqua><bold>Status"
+      "lore": ["<gray>TPS: <white>{tps}", "<gray>MSPT: <white>{mspt}", "<gray>RAM: <white>{used}/{max} MB", "<gray>Players: <white>{online}/{slots}", "<gray>Chunks: <white>{chunks}", "<gray>Entities: <white>{entities}", "<gray>Version: <white>{version}", "", "<yellow>Click to refresh"]

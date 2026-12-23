@@ -1,0 +1,401 @@
+# Textos en español. Formato MiniMessage. {x} = valores que rellena el plugin.
+"prefix": "<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient> <dark_gray>» <reset>"
+"date-format": "dd/MM/yyyy HH:mm"
+"permanent": "Permanente"
+"no-reason": "Sin motivo"
+"reloaded": "<green>Configuración recargada."
+"language-changed": "<green>Idioma cambiado a <white>Español</white>."
+"error":
+  "no-permission": "<red>No tienes permiso."
+  "players-only": "<red>Solo jugadores."
+  "unknown-player": "<red>El jugador <white>{player}</white> nunca ha entrado."
+  "offline": "<red><white>{player}</white> no está conectado."
+  "self": "<red>No puedes hacerlo contigo mismo."
+  "hierarchy": "<red>No puedes actuar sobre <white>{player}</white>: rango igual o superior."
+  "no-ip": "<red>No hay IP registrada de <white>{player}</white>."
+  "no-permanent": "<red>No puedes aplicar sanciones permanentes."
+  "not-banned": "<red><white>{player}</white> no está baneado."
+  "not-muted": "<red><white>{player}</white> no está silenciado."
+  "ip-not-banned": "<red>Esa IP no está baneada."
+  "not-found": "<red>No existe o ya está cerrado: #{id}"
+  "duration": "<red>Duración no válida. Ej: 30m, 2h, 7d, perm"
+  "disabled": "<red>Comando desactivado."
+  "on-duty": "<red><white>{player}</white> está en modo staff."
+"usage":
+  "ban": "<red>Uso: <white>/ban <jugador> [duración] <motivo>"
+  "tempban": "<red>Uso: <white>/tempban <jugador> <duración> <motivo>"
+  "ipban": "<red>Uso: <white>/ipban <jugador> [duración] <motivo>"
+  "mute": "<red>Uso: <white>/mute <jugador> [duración] <motivo>"
+  "tempmute": "<red>Uso: <white>/tempmute <jugador> <duración> <motivo>"
+  "kick": "<red>Uso: <white>/kick <jugador> <motivo>"
+  "warn": "<red>Uso: <white>/warn <jugador> <motivo>"
+  "unban": "<red>Uso: <white>/unban <jugador|ip>"
+  "unmute": "<red>Uso: <white>/unmute <jugador>"
+  "unwarn": "<red>Uso: <white>/unwarn <id>"
+  "freeze": "<red>Uso: <white>/freeze <jugador>"
+  "history": "<red>Uso: <white>/history <jugador>"
+  "report": "<red>Uso: <white>/report <jugador> <motivo>"
+  "reports": "<red>Uso: <white>/reports [claim|close|reject] [id]"
+  "helpop": "<red>Uso: <white>/helpop <mensaje>"
+  "note": "<red>Uso: <white>/note <jugador> [add <texto> | del <id>]"
+  "invsee": "<red>Uso: <white>/invsee <jugador>"
+  "endersee": "<red>Uso: <white>/endersee <jugador>"
+  "clearinv": "<red>Uso: <white>/clearinv <jugador>"
+  "alts": "<red>Uso: <white>/alts <jugador>"
+  "whois": "<red>Uso: <white>/whois <jugador>"
+  "chat": "<red>Uso: <white>/chat [clear|mute|slow <segundos>]"
+  "spy": "<red>Uso: <white>/spy <commands|social>"
+  "cps": "<red>Uso: <white>/cps <jugador>"
+  "stp": "<red>Uso: <white>/stp <jugador>"
+  "shere": "<red>Uso: <white>/shere <jugador>"
+  "gm": "<red>Uso: <white>/gm <modo> [jugador]"
+  "speed": "<red>Uso: <white>/speed <1-10>"
+  "broadcast": "<red>Uso: <white>/broadcast <mensaje>"
+  "lang": "<red>Uso: <white>/sg lang <es|en>"
+"help": ["<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient> <gray>— ayuda", "<aqua>/sg <gray>menú principal", "<aqua>/staffmode /vanish /freeze /sc", "<aqua>/punish /ban /tempban /ipban /mute /tempmute /kick /warn", "<aqua>/unban /unmute /unwarn /history /note /alts /whois", "<aqua>/reports /report /helpop /chat /spy /stafflist", "<aqua>/invsee /endersee /clearinv /stp /shere /cps", "<aqua>/gm /fly /heal /feed /god /speed /bc", "<aqua>/sg reload | lang <es|en> | maintenance <on|off>"]
+"staffmode":
+  "enabled": "<green>Modo staff <bold>activado</bold>."
+  "disabled": "<gray>Modo staff desactivado. Inventario restaurado."
+  "recovered": "<green>Se ha recuperado tu inventario anterior."
+  "save-error": "<red>No se pudo guardar tu inventario; modo staff cancelado."
+  "use-on-player": "<gray>Haz clic derecho sobre un jugador."
+  "nobody": "<red>No hay jugadores a los que ir."
+"vanish":
+  "enabled": "<green>Ahora eres invisible."
+  "disabled": "<gray>Vuelves a ser visible."
+  "actionbar": "<aqua>● Vanish activo"
+  "notify-on": "<gray><white>{player}</white> ha activado vanish."
+  "notify-off": "<gray><white>{player}</white> ha desactivado vanish."
+"freeze":
+  "title": "<aqua><bold>CONGELADO"
+  "subtitle": "<white>No te desconectes"
+  "message": ["<red><bold>Has sido congelado por el staff.</bold>", "<gray>Sigue sus instrucciones. Desconectarte puede conllevar sanción."]
+  "released": "<green>Ya puedes moverte."
+  "blocked": "<red>No puedes usar comandos estando congelado."
+  "chat-sent": "<gray>Tu mensaje solo lo ve el staff."
+  "notify-on": "<gray><white>{staff}</white> ha congelado a <white>{player}</white>."
+  "notify-off": "<gray><white>{staff}</white> ha liberado a <white>{player}</white>."
+  "logout": "<red>⚠ <white>{player}</white> se ha desconectado estando congelado."
+"punish":
+  "you-muted": "<red>Estás silenciado. Motivo: <white>{reason}</white> · Restante: <white>{duration}</white>"
+  "you-warned": "<yellow>⚠ Advertencia de <white>{staff}</white>: <white>{reason}"
+  "revoked": "<green>Sanción #{id} de <white>{player}</white> retirada."
+  "ip-pardoned": "<green>IP desbaneada."
+"broadcast":
+  "ban": "<white>{player} <red>fue baneado <gray>por <white>{staff}</white> (<white>{duration}</white>): <white>{reason}"
+  "ipban": "<white>{player} <red>fue baneado por IP <gray>por <white>{staff}</white> (<white>{duration}</white>): <white>{reason}"
+  "mute": "<white>{player} <red>fue silenciado <gray>por <white>{staff}</white> (<white>{duration}</white>): <white>{reason}"
+  "kick": "<white>{player} <red>fue expulsado <gray>por <white>{staff}</white>: <white>{reason}"
+  "warn": "<white>{player} <red>fue advertido <gray>por <white>{staff}</white>: <white>{reason}"
+  "unban": "<gray><white>{player}</white> fue desbaneado por <white>{staff}</white>."
+  "unmute": "<gray><white>{player}</white> ya no está silenciado (<white>{staff}</white>)."
+  "message": "<newline> <gradient:#22d3ee:#818cf8><bold>ANUNCIO</bold></gradient> <white>{message}<newline>"
+"screen":
+  "ban": ["<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient>", "", "<red>Has sido baneado", "", "<gray>Motivo: <white>{reason}", "<gray>Staff: <white>{staff}", "<gray>Restante: <white>{duration}", "<gray>ID: <white>#{id}", "", "<gray>Apelaciones: <aqua>{appeal}"]
+  "kick": ["<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient>", "", "<red>Has sido expulsado", "", "<gray>Motivo: <white>{reason}", "<gray>Staff: <white>{staff}"]
+  "error": "<red>No se pudo verificar tu cuenta. Inténtalo de nuevo."
+"maintenance":
+  "kick": "<yellow>Servidor en mantenimiento. Vuelve pronto."
+  "on": "<yellow><white>{staff}</white> activó el mantenimiento."
+  "off": "<green><white>{staff}</white> desactivó el mantenimiento."
+"chat":
+  "muted": "<red>El chat fue silenciado por <white>{staff}</white>."
+  "unmuted": "<green>El chat fue reactivado por <white>{staff}</white>."
+  "slow": "<gray>Modo lento: <white>{seconds}s</white> (<white>{staff}</white>)."
+  "cleared": "<gray>Chat limpiado por <white>{staff}</white>."
+  "is-muted": "<red>El chat está silenciado."
+  "wait": "<red>Espera <white>{time}</white> para volver a escribir."
+  "repeated": "<red>No repitas el mismo mensaje."
+  "blocked": "<red>Tu mensaje contiene palabras no permitidas."
+"staffchat":
+  "format": "<dark_aqua>[Staff] <aqua>{player}<dark_gray>: <white>{message}"
+  "on": "<green>Chat de staff activado."
+  "off": "<gray>Chat de staff desactivado."
+"spy":
+  "command-on": "<green>CommandSpy activado."
+  "command-off": "<gray>CommandSpy desactivado."
+  "social-on": "<green>SocialSpy activado."
+  "social-off": "<gray>SocialSpy desactivado."
+  "command-format": "<dark_gray>[Spy] <gray>{player}: /{command}"
+  "social-format": "<dark_purple>[Social] <light_purple>{player}: <gray>/{command}"
+"report":
+  "sent": "<green>Reporte sobre <white>{player}</white> enviado. ¡Gracias!"
+  "cooldown": "<red>Espera <white>{time}</white> antes de reportar de nuevo."
+  "new": "<yellow><click:run_command:'/sysguard:reports'><hover:show_text:'Abrir reportes'>Reporte #{id}: <white>{reporter}</white> → <white>{player}</white>: {reason}</hover></click>"
+  "pending": "<yellow>Reportes pendientes: <white>{count}</white> <click:run_command:'/sysguard:reports'><aqua>[Ver]</click>"
+  "line": "<gray>#{id} <white>{reporter} → {player}<gray>: {reason}"
+  "claimed": "<gray><white>{staff}</white> atiende el reporte #{id} ({player})."
+  "closed": "<green><white>{staff}</white> resolvió el reporte #{id} ({player})."
+  "rejected": "<gray><white>{staff}</white> rechazó el reporte #{id} ({player})."
+  "claimed-reporter": "<gray>Un miembro del staff está revisando tu reporte sobre {player}."
+  "closed-reporter": "<green>Tu reporte sobre {player} fue resuelto."
+  "rejected-reporter": "<gray>Tu reporte sobre {player} fue rechazado."
+"helpop":
+  "staff": "<gold>[HelpOp] <white>{player}<gray>: <white>{message}"
+  "sent": "<green>Mensaje enviado al staff."
+"history":
+  "header": "<gray>Historial de <white>{player}</white> ({count}):"
+  "line": "<gray>#{id} <red>{type} <white>{reason} <gray>— {staff}, {date}"
+"note":
+  "added": "<green>Nota #{id} añadida a {player}."
+  "deleted": "<green>Nota borrada."
+  "header": "<gray>Notas de <white>{player}</white> ({count}):"
+  "line": "<gray>#{id} <white>{text} <dark_gray>({staff})"
+"alts":
+  "none": "<gray><white>{player}</white> no tiene cuentas relacionadas."
+  "list": "<yellow>Cuentas con la misma IP que <white>{player}</white>: <white>{alts}"
+"whois": ["<gradient:#22d3ee:#818cf8><bold>{player}</bold></gradient>", "<gray>UUID: <white>{uuid}", "<gray>IP: <white>{ip}", "<gray>Primera vez: <white>{first}", "<gray>Última vez: <white>{last}"]
+"stafflist": "<gray>Staff conectado (<white>{count}</white>): <white>{staff}"
+"teleport":
+  "to": "<gray>Teletransportado a <white>{player}</white>."
+  "here": "<gray>Has traído a <white>{player}</white>."
+"player":
+  "cleared": "<green>Inventario de {player} vaciado."
+  "speed": "<gray>Velocidad: <white>{value}"
+  "gamemode": "<gray>{player}: modo <white>{mode}"
+  "fly-on": "<green>Vuelo activado para {player}."
+  "fly-off": "<gray>Vuelo desactivado para {player}."
+  "healed": "<green>{player} curado."
+  "fed": "<green>{player} alimentado."
+  "god-on": "<green>Modo dios activado para {player}."
+  "god-off": "<gray>Modo dios desactivado para {player}."
+"cps":
+  "start": "<gray>Midiendo CPS de <white>{player}</white> durante {seconds}s..."
+  "running": "<red>Ya hay una prueba sobre {player}."
+  "result": "<yellow>{player}: <white>{cps} CPS"
+"alert":
+  "xray": "<gold>⛏ <white>{player}</white> minó <white>{amount} {block}</white> en {time}"
+  "alts": "<gold>⚠ <white>{player}</white> comparte IP con: <white>{alts}"
+  "filter": "<gold>⚠ Filtro: <white>{player}<gray>: {message}"
+"prompt":
+  "player": "<aqua>Escribe en el chat el nombre del jugador."
+  "reason": "<aqua>Escribe el motivo en el chat."
+  "timed": "<aqua>Escribe <white>duración motivo</white> (ej: <white>7d hacks</white> o <white>perm dupe</white>)."
+  "note": "<aqua>Escribe la nota en el chat."
+  "cancel-hint": "<gray>Escribe <white>cancelar</white> para anular."
+  "cancelled": "<gray>Cancelado."
+  "expired": "<gray>Tiempo agotado."
+"type":
+  "BAN": "Ban"
+  "IPBAN": "Ban de IP"
+  "MUTE": "Silencio"
+  "KICK": "Expulsión"
+  "WARN": "Advertencia"
+"state":
+  "active": "Activa"
+  "revoked": "Retirada"
+  "expired": "Finalizada"
+  "OPEN": "Abierto"
+  "CLAIMED": "En revisión"
+  "on": "Sí"
+  "off": "No"
+"templates":
+  "hacks": "Uso de hacks"
+  "xray": "X-Ray"
+  "duping": "Duplicación de objetos"
+  "griefing": "Griefing"
+  "evasion": "Evasión de sanción"
+  "advertising": "Publicidad"
+  "insults": "Insultos"
+  "spam": "Spam"
+  "disrespect": "Falta de respeto"
+  "afk-farm": "Granja AFK no permitida"
+"tool":
+  "menu":
+    "name": "<gradient:#22d3ee:#818cf8><bold>Menú SysGuard"
+    "lore": ["<gray>Abre el panel principal"]
+  "players":
+    "name": "<aqua>Jugadores"
+    "lore": ["<gray>Lista de jugadores"]
+  "inspect":
+    "name": "<yellow>Inspeccionar"
+    "lore": ["<gray>Clic en un jugador"]
+  "freeze":
+    "name": "<aqua>Congelar"
+    "lore": ["<gray>Clic en un jugador"]
+  "invsee":
+    "name": "<gold>Ver inventario"
+    "lore": ["<gray>Clic en un jugador"]
+  "cps":
+    "name": "<yellow>Test de CPS"
+    "lore": ["<gray>Clic en un jugador"]
+  "random":
+    "name": "<light_purple>TP aleatorio"
+    "lore": ["<gray>Ve a un jugador al azar"]
+  "reports":
+    "name": "<yellow>Reportes"
+    "lore": ["<gray>Reportes pendientes"]
+  "vanish":
+    "name": "<green>Vanish"
+    "lore": ["<gray>Mostrar u ocultar"]
+  "exit":
+    "name": "<red>Salir del modo staff"
+    "lore": ["<gray>Restaura tu inventario"]
+"menu":
+  "common":
+    "back":
+      "name": "<aqua><bold>Volver"
+      "lore": []
+    "next":
+      "name": "<aqua><bold>Siguiente"
+      "lore": []
+    "previous":
+      "name": "<aqua><bold>Anterior"
+      "lore": []
+    "empty":
+      "name": "<red>No hay nada aquí"
+      "lore": []
+  "confirm":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Confirmar</bold></gradient>"
+    "yes":
+      "name": "<green><bold>Confirmar"
+      "lore": ["<gray>{action}"]
+    "no":
+      "name": "<red><bold>Cancelar"
+      "lore": ["<gray>{action}"]
+  "main":
+    "title": "<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient>"
+    "players":
+      "name": "<aqua><bold>Jugadores"
+      "lore": ["<gray>Inspeccionar y sancionar"]
+    "reports":
+      "name": "<aqua><bold>Reportes"
+      "lore": ["<gray>Atender reportes"]
+    "punishments":
+      "name": "<aqua><bold>Sanciones activas"
+      "lore": ["<gray>Bans, silencios y avisos"]
+    "staffmode":
+      "name": "<aqua><bold>Modo staff"
+      "lore": ["<gray>Activar o desactivar"]
+    "vanish":
+      "name": "<aqua><bold>Vanish"
+      "lore": ["<gray>Hacerte invisible"]
+    "chat":
+      "name": "<aqua><bold>Chat"
+      "lore": ["<gray>Silenciar, limpiar, modo lento"]
+    "stafflist":
+      "name": "<aqua><bold>Staff conectado"
+      "lore": ["<gray>Ver quién está de guardia"]
+    "server":
+      "name": "<aqua><bold>Servidor"
+      "lore": ["<gray>TPS, memoria, entidades"]
+    "commandspy":
+      "name": "<aqua><bold>CommandSpy"
+      "lore": ["<gray>Ver comandos"]
+    "socialspy":
+      "name": "<aqua><bold>SocialSpy"
+      "lore": ["<gray>Ver mensajes privados"]
+    "maintenance":
+      "name": "<aqua><bold>Mantenimiento"
+      "lore": ["<gray>Solo entra el staff"]
+    "language":
+      "name": "<aqua><bold>Idioma: Español"
+      "lore": ["<gray>Clic para cambiar a English"]
+  "players":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Jugadores</bold></gradient>"
+    "search":
+      "name": "<aqua><bold>Buscar jugador"
+      "lore": ["<gray>También desconectados"]
+    "entry":
+      "name": "<aqua><bold>{player}"
+      "lore": ["<gray>Ping: <white>{ping}ms", "<gray>Mundo: <white>{world}", "", "<yellow>Clic para gestionar"]
+  "player":
+    "title": "<gradient:#22d3ee:#818cf8><bold>{player}</bold></gradient>"
+    "info":
+      "name": "<aqua><bold>{player}"
+      "online": ["<green>● Conectado", "<gray>UUID: <white>{uuid}", "<gray>IP: <white>{ip}", "<gray>Mundo: <white>{world} ({x}, {y}, {z})", "<gray>Modo: <white>{gamemode}", "<gray>Vida: <white>{health}", "<gray>Ping: <white>{ping}ms"]
+      "offline": ["<red>● Desconectado", "<gray>UUID: <white>{uuid}", "<gray>IP: <white>{ip}"]
+    "punish":
+      "name": "<aqua><bold>Sancionar"
+      "lore": ["<gray>Plantillas o manual"]
+    "history":
+      "name": "<aqua><bold>Historial"
+      "lore": ["<gray>Sanciones anteriores"]
+    "notes":
+      "name": "<aqua><bold>Notas"
+      "lore": ["<gray>Notas internas del staff"]
+    "alts":
+      "name": "<aqua><bold>Cuentas alternativas"
+      "lore": ["<gray>Misma IP"]
+    "freeze":
+      "name": "<aqua><bold>Congelar / liberar"
+      "lore": []
+    "invsee":
+      "name": "<aqua><bold>Inventario"
+      "lore": []
+    "endersee":
+      "name": "<aqua><bold>Ender chest"
+      "lore": []
+    "teleport":
+      "name": "<aqua><bold>Ir a su posición"
+      "lore": []
+    "bring":
+      "name": "<aqua><bold>Traer hacia ti"
+      "lore": []
+    "heal":
+      "name": "<aqua><bold>Curar"
+      "lore": []
+    "cps":
+      "name": "<aqua><bold>Test de CPS"
+      "lore": []
+    "clear":
+      "name": "<aqua><bold>Vaciar inventario"
+      "lore": ["<gray><red>No se puede deshacer"]
+  "punish":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Sancionar a {player}</bold></gradient>"
+    "template":
+      "name": "<gold><bold>{template}"
+      "lore": ["<gray>Tipo: <white>{type}", "<gray>Duración: <white>{duration}", "", "<yellow>Clic para aplicar"]
+    "ban":
+      "name": "<aqua><bold>Ban manual"
+      "lore": ["<gray>Escribes duración y motivo"]
+    "mute":
+      "name": "<aqua><bold>Silencio manual"
+      "lore": ["<gray>Escribes duración y motivo"]
+    "warn":
+      "name": "<aqua><bold>Advertencia manual"
+      "lore": ["<gray>Escribes el motivo"]
+    "kick":
+      "name": "<aqua><bold>Expulsión manual"
+      "lore": ["<gray>Escribes el motivo"]
+  "history":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Historial: {player}</bold></gradient>"
+  "active":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Sanciones activas</bold></gradient>"
+  "punishment":
+    "name": "<red><bold>#{id} {type} <white>{player}"
+    "lore": ["<gray>Motivo: <white>{reason}", "<gray>Staff: <white>{staff}", "<gray>Fecha: <white>{date}", "<gray>Expira: <white>{expires}", "<gray>Estado: <white>{state}"]
+    "revoke": "Retirar sanción"
+  "notes":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Notas: {player}</bold></gradient>"
+    "add":
+      "name": "<aqua><bold>Añadir nota"
+      "lore": []
+    "entry":
+      "name": "<yellow>Nota #{id} <gray>— {staff}"
+      "lore": ["<white>{text}", "<gray>{date}", "", "<red>Shift+clic para borrar"]
+  "reports":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Reportes</bold></gradient>"
+    "entry":
+      "name": "<yellow><bold>#{id} <white>{player}"
+      "lore": ["<gray>Por: <white>{reporter}", "<gray>Motivo: <white>{reason}", "<gray>Fecha: <white>{date}", "<gray>Estado: <white>{status} ({handler})", "", "<green>Clic: atender", "<aqua>Clic derecho: resolver", "<yellow>Shift+clic: ver jugador", "<red>Shift+derecho: rechazar"]
+  "chat":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Chat</bold></gradient>"
+    "mute":
+      "name": "<aqua><bold>Silenciar chat"
+      "lore": ["<gray>Activo: <white>{state}"]
+    "clear":
+      "name": "<aqua><bold>Limpiar chat"
+      "lore": []
+    "slow":
+      "name": "<aqua><bold>Modo lento"
+      "lore": ["<gray>Actual: <white>{seconds}s", "<gray>Clic: cambiar · Derecho: quitar"]
+  "stafflist":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Staff conectado</bold></gradient>"
+    "entry":
+      "lore": ["<gray>Modo staff: <white>{duty}", "<gray>Vanish: <white>{vanish}", "", "<yellow>Clic para ir"]
+  "server":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Servidor</bold></gradient>"
+    "stats":
+      "name": "<aqua><bold>Estado"
+      "lore": ["<gray>TPS: <white>{tps}", "<gray>MSPT: <white>{mspt}", "<gray>RAM: <white>{used}/{max} MB", "<gray>Jugadores: <white>{online}/{slots}", "<gray>Chunks: <white>{chunks}", "<gray>Entidades: <white>{entities}", "<gray>Versión: <white>{version}", "", "<yellow>Clic para actualizar"]

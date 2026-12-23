@@ -1,0 +1,290 @@
+name: SysGuard
+version: '${version}'
+main: dev.sysguard.SysGuard
+api-version: '1.18'
+description: Staff toolkit (ES/EN) for Paper
+load: POSTWORLD
+
+commands:
+  sysguard:
+    aliases: [sg]
+    permission: sysguard.menu
+  staffmode:
+    aliases: [staff, mod]
+    permission: sysguard.staffmode
+  vanish:
+    aliases: [v]
+    permission: sysguard.vanish
+  freeze:
+    aliases: [ss]
+    permission: sysguard.freeze
+  staffchat:
+    aliases: [sc]
+    permission: sysguard.staffchat
+  ban:
+    permission: sysguard.ban
+  tempban:
+    permission: sysguard.tempban
+  ipban:
+    aliases: [banip, ban-ip]
+    permission: sysguard.ipban
+  unban:
+    aliases: [pardon]
+    permission: sysguard.unban
+  mute:
+    permission: sysguard.mute
+  tempmute:
+    permission: sysguard.tempmute
+  unmute:
+    permission: sysguard.unmute
+  kick:
+    permission: sysguard.kick
+  warn:
+    permission: sysguard.warn
+  unwarn:
+    permission: sysguard.unwarn
+  punish:
+    aliases: [sancionar]
+    permission: sysguard.punish
+  history:
+    aliases: [historial]
+    permission: sysguard.history
+  report:
+    aliases: [reportar]
+    permission: sysguard.report
+  reports:
+    aliases: [reportes]
+    permission: sysguard.reports
+  helpop:
+    aliases: [ayuda]
+    permission: sysguard.helpop
+  note:
+    aliases: [nota]
+    permission: sysguard.note
+  invsee:
+    permission: sysguard.invsee
+  endersee:
+    permission: sysguard.endersee
+  clearinv:
+    permission: sysguard.clearinv
+  alts:
+    permission: sysguard.alts
+  whois:
+    permission: sysguard.whois
+  chat:
+    permission: sysguard.chat
+  spy:
+    permission: sysguard.spy
+  stafflist:
+    permission: sysguard.stafflist
+  cps:
+    permission: sysguard.cps
+  stp:
+    permission: sysguard.teleport
+  shere:
+    permission: sysguard.teleport
+  gm:
+    permission: sysguard.gm
+  fly:
+    permission: sysguard.fly
+  heal:
+    permission: sysguard.heal
+  feed:
+    permission: sysguard.feed
+  god:
+    permission: sysguard.god
+  speed:
+    permission: sysguard.speed
+  broadcast:
+    aliases: [bc]
+    permission: sysguard.broadcast
+
+permissions:
+  sysguard.*:
+    default: false
+    children:
+      sysguard.admin: true
+      sysguard.alerts: true
+      sysguard.alts: true
+      sysguard.ban: true
+      sysguard.broadcast: true
+      sysguard.chat: true
+      sysguard.chat.bypass: true
+      sysguard.clearinv: true
+      sysguard.cps: true
+      sysguard.endersee: true
+      sysguard.feed: true
+      sysguard.feed.others: true
+      sysguard.fly: true
+      sysguard.fly.others: true
+      sysguard.freeze: true
+      sysguard.gm: true
+      sysguard.gm.others: true
+      sysguard.god: true
+      sysguard.god.others: true
+      sysguard.heal: true
+      sysguard.heal.others: true
+      sysguard.history: true
+      sysguard.invsee: true
+      sysguard.invsee.modify: true
+      sysguard.ip: true
+      sysguard.ipban: true
+      sysguard.kick: true
+      sysguard.menu: true
+      sysguard.mute: true
+      sysguard.note: true
+      sysguard.punish: true
+      sysguard.punish.permanent: true
+      sysguard.reports: true
+      sysguard.speed: true
+      sysguard.spy: true
+      sysguard.staff: true
+      sysguard.staffchat: true
+      sysguard.stafflist: true
+      sysguard.staffmode: true
+      sysguard.teleport: true
+      sysguard.tempban: true
+      sysguard.tempmute: true
+      sysguard.unban: true
+      sysguard.unmute: true
+      sysguard.unwarn: true
+      sysguard.vanish: true
+      sysguard.vanish.others: true
+      sysguard.vanish.see: true
+      sysguard.warn: true
+      sysguard.whois: true
+  # Conjunto para moderadores: sin administración, IPs ni sanciones permanentes.
+  sysguard.helper:
+    default: false
+    children:
+      sysguard.staff: true
+      sysguard.menu: true
+      sysguard.staffmode: true
+      sysguard.vanish: true
+      sysguard.vanish.see: true
+      sysguard.freeze: true
+      sysguard.staffchat: true
+      sysguard.kick: true
+      sysguard.warn: true
+      sysguard.tempmute: true
+      sysguard.unmute: true
+      sysguard.punish: true
+      sysguard.history: true
+      sysguard.reports: true
+      sysguard.note: true
+      sysguard.invsee: true
+      sysguard.teleport: true
+      sysguard.chat: true
+      sysguard.stafflist: true
+      sysguard.cps: true
+      sysguard.alerts: true
+  sysguard.admin:
+    default: op
+  sysguard.alerts:
+    default: op
+  sysguard.alts:
+    default: op
+  sysguard.ban:
+    default: op
+  sysguard.broadcast:
+    default: op
+  sysguard.chat:
+    default: op
+  sysguard.chat.bypass:
+    default: op
+  sysguard.clearinv:
+    default: op
+  sysguard.cps:
+    default: op
+  sysguard.endersee:
+    default: op
+  sysguard.feed:
+    default: op
+  sysguard.feed.others:
+    default: op
+  sysguard.fly:
+    default: op
+  sysguard.fly.others:
+    default: op
+  sysguard.freeze:
+    default: op
+  sysguard.gm:
+    default: op
+  sysguard.gm.others:
+    default: op
+  sysguard.god:
+    default: op
+  sysguard.god.others:
+    default: op
+  sysguard.heal:
+    default: op
+  sysguard.heal.others:
+    default: op
+  sysguard.history:
+    default: op
+  sysguard.invsee:
+    default: op
+  sysguard.invsee.modify:
+    default: op
+  sysguard.ip:
+    default: op
+  sysguard.ipban:
+    default: op
+  sysguard.kick:
+    default: op
+  sysguard.menu:
+    default: op
+  sysguard.mute:
+    default: op
+  sysguard.note:
+    default: op
+  sysguard.punish:
+    default: op
+  sysguard.punish.permanent:
+    default: op
+  sysguard.reports:
+    default: op
+  sysguard.speed:
+    default: op
+  sysguard.spy:
+    default: op
+  sysguard.staff:
+    default: op
+  sysguard.staffchat:
+    default: op
+  sysguard.stafflist:
+    default: op
+  sysguard.staffmode:
+    default: op
+  sysguard.teleport:
+    default: op
+  sysguard.tempban:
+    default: op
+  sysguard.tempmute:
+    default: op
+  sysguard.unban:
+    default: op
+  sysguard.unmute:
+    default: op
+  sysguard.unwarn:
+    default: op
+  sysguard.vanish:
+    default: op
+  sysguard.vanish.others:
+    default: op
+  sysguard.vanish.see:
+    default: op
+  sysguard.warn:
+    default: op
+  sysguard.whois:
+    default: op
+  sysguard.report:
+    default: true
+  sysguard.helpop:
+    default: true
+  sysguard.exempt:
+    default: false
+  sysguard.spy.exempt:
+    default: false
+  sysguard.alerts.exempt:
+    default: false
