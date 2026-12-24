@@ -21,6 +21,17 @@ class UtilTest {
     }
 
     @Test
+    void weightsNeverAffectUpwards() {
+        assertTrue(Util.canAffect(0, 0, false));
+        assertFalse(Util.canAffect(10, 20, true));
+        assertFalse(Util.canAffect(0, 10, true));
+        assertTrue(Util.canAffect(20, 10, false));
+        assertTrue(Util.canAffect(10, 0, false));
+        assertTrue(Util.canAffect(10, 10, true));
+        assertFalse(Util.canAffect(10, 10, false));
+    }
+
+    @Test
     void formatsDurations() {
         assertEquals("1d 12h", Util.formatDuration(129_600_000L));
         assertEquals("1s", Util.formatDuration(1));

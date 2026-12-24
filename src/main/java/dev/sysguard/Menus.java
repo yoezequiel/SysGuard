@@ -351,15 +351,17 @@ public final class Menus {
                                 lang().text("menu.notes.entry.name", "id", n.id(), "staff", n.author()),
                                 lang().lines("menu.notes.entry.lore", "text", n.text(), "date", lang().date(n.created()))),
                         (n, click) -> {
-                            if (click.isShiftClick()) {
+                            if (click.isShiftClick() && plugin.punishments().canTarget(p, t)) {
                                 plugin.then(plugin.db().deleteNote(n.id(), t.uuid()), x -> notes(p, t.name()));
                             }
                         },
                         () -> player(p, t.name()),
-                        menu -> menu.set(47, icon("notes", "add", "WRITABLE_BOOK"),
-                                c -> plugin.chat().prompt(p, "prompt.note", text ->
-                                        plugin.then(plugin.db().addNote(t.uuid(), p.getName(), text),
-                                                id -> notes(p, t.name())))),
+                        menu -> menu.set(47, icon("notes", "add", "WRITABLE_BOOK"), c -> {
+                            if (!plugin.punishments().canTarget(p, t)) return;
+                            plugin.chat().prompt(p, "prompt.note", text ->
+                                    plugin.then(plugin.db().addNote(t.uuid(), p.getName(), text),
+                                            id -> notes(p, t.name())));
+                        }),
                         "player", t.name())));
     }
 

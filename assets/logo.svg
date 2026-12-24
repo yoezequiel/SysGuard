@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>SysGuard</title>
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2541"/>
+      <stop offset="1" stop-color="#0b1020"/>
+    </linearGradient>
+    <linearGradient id="escudo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4ef0b0"/>
+      <stop offset="1" stop-color="#1697d6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="200" fill="url(#fondo)"/>
+  <!-- Escudo -->
+  <path d="M512 112 L856 232 V500 C856 704 720 838 512 920 C304 838 168 704 168 500 V232 Z" fill="url(#escudo)"/>
+  <path d="M512 180 L792 278 V500 C792 666 684 778 512 850 C340 778 232 666 232 500 V278 Z" fill="#111a33"/>
+  <!-- "S" de bloques -->
+  <path d="M352 312 H672 V400 H440 V458 H672 V692 H352 V604 H584 V546 H352 Z" fill="url(#escudo)"/>
+</svg>

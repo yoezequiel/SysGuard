@@ -166,6 +166,10 @@ public final class Database {
                 + "(SELECT ip FROM players WHERE uuid=?) ORDER BY last_seen DESC LIMIT 45", uuid, uuid);
     }
 
+    public CompletableFuture<List<PlayerData>> playersByIp(String ip) {
+        return list(Database::player, "SELECT * FROM players WHERE ip=?", ip);
+    }
+
     // ---- Sanciones ----
     private static Punishment punishment(ResultSet r) throws SQLException {
         return new Punishment(r.getLong("id"), r.getString("type"), UUID.fromString(r.getString("target")),

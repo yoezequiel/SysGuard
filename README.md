@@ -29,7 +29,7 @@ Compatible con LuckPerms.
 - OP tiene todo. `/report` y `/helpop` son para cualquier jugador.
 - `sysguard.helper`: conjunto para moderadores (sin administración, IPs ni sanciones permanentes).
 - `sysguard.*`: todo.
-- `sysguard.weight.<n>`: jerarquía. No se puede actuar sobre alguien de rango igual o superior.
+- `sysguard.weight.<n>`: jerarquía (ver abajo).
 - `sysguard-exempt.punish`: inmune al staff. `sysguard-exempt.spy` y `sysguard-exempt.alerts`: fuera de spy
   y de las alertas. Van aparte para que el comodín `sysguard.*` de LuckPerms no los conceda.
 - `sysguard.invsee.modify`: sin él, los inventarios ajenos son de solo lectura.
@@ -57,6 +57,16 @@ Mientras está activo, el inventario se guarda en `staffmode/<uuid>.yml`. Al res
 `/sg restore <jugador>` las lista y `/sg restore <jugador> <número>` repone inventario y experiencia
 (requiere `sysguard.admin`). Lo que el jugador llevaba se copia antes, así que se puede deshacer.
 Restaurar una copia antigua puede duplicar objetos que el jugador haya guardado en cofres desde entonces.
+
+## Jerarquía (weights)
+Nadie puede afectar con SysGuard a alguien de **peso superior**. Sin permiso de peso se tiene 0, el más bajo.
+Con el mismo peso sí pueden afectarse (cámbialo con `weights.equal-can-affect: false`).
+
+    /lp group mod permission set sysguard.weight.10 true
+    /lp group admin permission set sysguard.weight.20 true
+
+Cubre sanciones y su retirada, cárcel, freeze, inventarios, `/gm`, `/fly`, `/heal`, `/god`, vanish sobre otro, notas
+y el control del chat. No cubre `/stp` (solo te mueve a ti) ni comandos de otros plugins.
 
 ## Archivos
 - `config.yml`: funciones, herramientas, plantillas de sanción, menús, alertas y sonidos.

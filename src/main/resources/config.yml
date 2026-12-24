@@ -9,6 +9,12 @@ language: es
 # Comandos desactivados / disabled commands. Ej: [speed, god]
 disabled-commands: []
 
+# Jerarquía / hierarchy: permiso sysguard.weight.<número>
+# Nadie puede afectar a alguien de peso superior. Sin peso = 0.
+# Nobody can affect a higher weight. No weight = 0.
+weights:
+  equal-can-affect: true     # ¿dos con el mismo peso pueden afectarse? / same weight can affect each other?
+
 staffmode:
   gamemode: SURVIVAL        # SURVIVAL, CREATIVE, ADVENTURE, SPECTATOR
   vanish: true              # entrar en vanish al activar / vanish on enable

@@ -52,6 +52,11 @@ public final class Util {
         return out.length() == 0 ? "0s" : out.toString();
     }
 
+    /** Regla de jerarquía: nunca hacia arriba; entre iguales según config (sin peso, siempre). */
+    public static boolean canAffect(int actor, int target, boolean equalAllowed) {
+        return target < actor || (target == actor && (actor == 0 || equalAllowed));
+    }
+
     public static String json(String s) {
         StringBuilder b = new StringBuilder();
         for (char c : s.toCharArray()) {

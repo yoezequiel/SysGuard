@@ -82,7 +82,9 @@ public final class Commands implements TabExecutor {
             case "vanish" -> {
                 Player p = args.length == 0 ? player(sender)
                         : can(sender, "sysguard.vanish.others") ? online(sender, args[0]) : null;
-                if (p != null) plugin.staff().setVanished(p, !plugin.staff().isVanished(p.getUniqueId()));
+                if (p != null && (p == sender || allowedOn(sender, p))) {
+                    plugin.staff().setVanished(p, !plugin.staff().isVanished(p.getUniqueId()));
+                }
             }
             case "freeze" -> {
                 if (args.length < 1) usage(sender, name);
@@ -305,7 +307,7 @@ public final class Commands implements TabExecutor {
             return;
         }
         Player t = online(sender, args[1]);
-        if (t == null) return;
+        if (t == null || (t != sender && !allowedOn(sender, t))) return;
         var backups = plugin.staff().backups(t.getUniqueId());
         if (backups.isEmpty()) {
             lang().send(sender, "restore.none", "player", t.getName());
@@ -478,6 +480,7 @@ public final class Commands implements TabExecutor {
             return;
         }
         plugin.punishments().resolve(sender, args[0], t -> {
+            if (!action.isEmpty() && !plugin.punishments().canTarget(sender, t)) return;
             if (action.equals("add") && args.length > 2) {
                 plugin.then(plugin.db().addNote(t.uuid(), SysGuard.nameOf(sender), Util.join(args, 2)),
                         id -> lang().send(sender, "note.added", "player", t.name(), "id", id));
@@ -498,18 +501,17 @@ public final class Commands implements TabExecutor {
 
     private void chat(CommandSender sender, String[] args) {
         String sub = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
-        String staff = SysGuard.nameOf(sender);
         switch (sub) {
             case "" -> {
                 if (sender instanceof Player p) plugin.menus().chat(p);
                 else usage(sender, "chat");
             }
-            case "clear" -> plugin.chat().clear(staff);
-            case "mute" -> plugin.chat().setMuted(staff, !plugin.chat().muted());
+            case "clear" -> plugin.chat().clear(sender);
+            case "mute" -> plugin.chat().setMuted(sender, !plugin.chat().muted());
             case "slow" -> {
                 long seconds = args.length > 1 ? number(args[1]) : -1;
                 if (seconds < 0) usage(sender, "chat");
-                else plugin.chat().setSlow(staff, (int) Math.min(seconds, 600));
+                else plugin.chat().setSlow(sender, (int) Math.min(seconds, 600));
             }
             default -> usage(sender, "chat");
         }
@@ -521,7 +523,7 @@ public final class Commands implements TabExecutor {
             return;
         }
         Player t = online(sender, args[0]);
-        if (t == null) return;
+        if (t == null || !allowedOn(sender, t)) return;
         int seconds = Math.max(1, plugin.getConfig().getInt("cps-test-seconds", 10));
         if (StaffListener.CLICKS.putIfAbsent(t.getUniqueId(), new int[1]) != null) {
             lang().send(sender, "cps.running", "player", t.getName());

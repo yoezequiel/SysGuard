@@ -303,6 +303,26 @@ permissions:
     default: true
   sysguard.helpop:
     default: true
+  sysguard.weight.10:
+    default: false
+  sysguard.weight.20:
+    default: false
+  sysguard.weight.30:
+    default: false
+  sysguard.weight.40:
+    default: false
+  sysguard.weight.50:
+    default: false
+  sysguard.weight.60:
+    default: false
+  sysguard.weight.70:
+    default: false
+  sysguard.weight.80:
+    default: false
+  sysguard.weight.90:
+    default: false
+  sysguard.weight.100:
+    default: false
   sysguard-exempt.punish:
     default: false
   sysguard-exempt.spy:

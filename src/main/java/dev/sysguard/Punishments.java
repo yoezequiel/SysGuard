@@ -40,6 +40,15 @@ public final class Punishments {
         return max;
     }
 
+    public boolean canAffect(int actor, int target) {
+        return Util.canAffect(actor, target, plugin.getConfig().getBoolean("weights.equal-can-affect", true));
+    }
+
+    /** Peso de quien ejecuta; la consola está por encima de todos. */
+    public static int senderWeight(CommandSender sender) {
+        return sender instanceof Player p ? Math.min(weight(p), 999) : Integer.MAX_VALUE;
+    }
+
     public static String ip(Player p) {
         var address = p.getAddress();
         return address == null || address.getAddress() == null ? "" : address.getAddress().getHostAddress();
@@ -73,8 +82,7 @@ public final class Punishments {
             plugin.lang().send(sender, "error.self");
             return false;
         }
-        int mine = Math.min(weight(actor), 999);
-        if (target.weight() > mine || (target.weight() > 0 && target.weight() == mine)) {
+        if (!canAffect(Math.min(weight(actor), 999), target.weight())) {
             plugin.lang().send(sender, "error.hierarchy", "player", target.name());
             return false;
         }
@@ -115,6 +123,23 @@ public final class Punishments {
             plugin.lang().send(sender, "error.offline", "player", target.name());
             return;
         }
+        if (type == Type.IPBAN && sender instanceof Player) {
+            plugin.then(plugin.db().playersByIp(target.ip()), sharing -> {
+                for (var other : sharing) {
+                    Player online = Bukkit.getPlayer(other.uuid());
+                    int weight = online != null ? weight(online) : other.weight();
+                    if (!other.uuid().equals(target.uuid())
+                            && !canTarget(sender, new Target(other.uuid(), other.name(), other.ip(), weight))) return;
+                }
+                store(sender, target, type, duration, reason);
+            });
+            return;
+        }
+        store(sender, target, type, duration, reason);
+    }
+
+    private void store(CommandSender sender, Target target, Type type, long duration, String reason) {
+        boolean timed = isTimed(type);
         String staffName = SysGuard.nameOf(sender);
         String text = reason == null || reason.isBlank() ? plugin.lang().raw("no-reason") : reason.trim();
         long expires = timed && duration > 0 ? System.currentTimeMillis() + duration : 0;
@@ -224,6 +249,7 @@ public final class Punishments {
 
     /** Levanta un ban o mute por jugador. */
     public void pardon(CommandSender sender, Target target, boolean mute) {
+        if (!canTarget(sender, target)) return;
         String staffName = SysGuard.nameOf(sender);
         String[] types = mute ? new String[]{"MUTE"} : new String[]{"BAN", "IPBAN"};
         plugin.then(plugin.db().deactivate(target.uuid(), staffName, types), count -> {
@@ -242,6 +268,7 @@ public final class Punishments {
     }
 
     public void unjail(CommandSender sender, Target target) {
+        if (!canTarget(sender, target)) return;
         String staffName = SysGuard.nameOf(sender);
         plugin.then(plugin.db().unjail(target.uuid(), staffName), count -> {
             if (count == 0) {
@@ -277,15 +304,24 @@ public final class Punishments {
                 plugin.lang().send(sender, "error.no-permission");
                 return;
             }
-            plugin.then(plugin.db().deactivateId(id, SysGuard.nameOf(sender)), count -> {
-                if (p.type().equals("MUTE")) {
-                    cacheMute(p.target());
-                    tellUnmuted(p.target());
-                }
-                if (p.type().equals("JAIL")) plugin.jail().release(p.target());
-                plugin.lang().send(sender, "punish.revoked", "id", id, "player", p.targetName());
-                plugin.audit(SysGuard.nameOf(sender), "REVOKE #" + id + " " + p.targetName());
+            plugin.then(plugin.db().playerById(p.target()), data -> {
+                Player online = Bukkit.getPlayer(p.target());
+                int weight = online != null ? weight(online) : data == null ? 0 : data.weight();
+                if (canTarget(sender, new Target(p.target(), p.targetName(), p.ip(), weight))) remove(sender, p);
             });
+        });
+    }
+
+    private void remove(CommandSender sender, Punishment p) {
+        long id = p.id();
+        plugin.then(plugin.db().deactivateId(id, SysGuard.nameOf(sender)), count -> {
+            if (p.type().equals("MUTE")) {
+                cacheMute(p.target());
+                tellUnmuted(p.target());
+            }
+            if (p.type().equals("JAIL")) plugin.jail().release(p.target());
+            plugin.lang().send(sender, "punish.revoked", "id", id, "player", p.targetName());
+            plugin.audit(SysGuard.nameOf(sender), "REVOKE #" + id + " " + p.targetName());
         });
     }
 

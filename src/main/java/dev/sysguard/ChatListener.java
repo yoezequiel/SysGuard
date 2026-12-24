@@ -5,6 +5,7 @@ import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -33,28 +34,49 @@ public final class ChatListener implements Listener {
     private final Set<UUID> socialSpy = ConcurrentHashMap.newKeySet();
     private volatile boolean muted;
     private volatile int slow = -1;
+    /** Peso de quien activó el silencio global y el modo lento: no afectan a rangos superiores. */
+    private volatile int mutedBy;
+    private volatile int slowBy = Integer.MAX_VALUE;
 
     public ChatListener(SysGuard plugin) { this.plugin = plugin; }
 
     public boolean muted() { return muted; }
     public int slow() { return slow >= 0 ? slow : plugin.getConfig().getInt("chat.slowmode-seconds", 0); }
 
-    public void setMuted(String staff, boolean value) {
+    /** Un silencio o modo lento puesto por un rango superior no se puede cambiar. */
+    private boolean outranked(CommandSender sender, int owner) {
+        if (!(sender instanceof Player) || plugin.punishments().canAffect(Punishments.senderWeight(sender), owner)) {
+            return false;
+        }
+        plugin.lang().send(sender, "error.hierarchy-chat");
+        return true;
+    }
+
+    public void setMuted(CommandSender sender, boolean value) {
+        if (muted && outranked(sender, mutedBy)) return;
+        String staff = SysGuard.nameOf(sender);
         muted = value;
+        mutedBy = Punishments.senderWeight(sender);
         Bukkit.broadcast(plugin.lang().prefixed(value ? "chat.muted" : "chat.unmuted", "staff", staff));
         plugin.audit(staff, value ? "CHAT MUTE" : "CHAT UNMUTE");
     }
 
-    public void setSlow(String staff, int seconds) {
+    public void setSlow(CommandSender sender, int seconds) {
+        if (slow > 0 && outranked(sender, slowBy)) return;
+        String staff = SysGuard.nameOf(sender);
         slow = Math.max(0, Math.min(seconds, 600));
+        slowBy = Punishments.senderWeight(sender);
         Bukkit.broadcast(plugin.lang().prefixed("chat.slow", "staff", staff, "seconds", slow));
         plugin.audit(staff, "CHAT SLOW " + slow);
     }
 
-    public void clear(String staff) {
+    public void clear(CommandSender sender) {
+        String staff = SysGuard.nameOf(sender);
+        int weight = Punishments.senderWeight(sender);
         Component blank = Component.text(" ");
         for (Player p : Bukkit.getOnlinePlayers()) {
-            if (p.hasPermission("sysguard.chat.bypass") || plugin.jail().isJailed(p.getUniqueId())) continue;
+            if (p.hasPermission("sysguard.chat.bypass") || plugin.jail().isJailed(p.getUniqueId())
+                    || (p != sender && !plugin.punishments().canAffect(weight, Punishments.weight(p)))) continue;
             for (int i = 0; i < 100; i++) p.sendMessage(blank);
         }
         Bukkit.broadcast(plugin.lang().prefixed("chat.cleared", "staff", staff));
@@ -138,14 +160,15 @@ public final class ChatListener implements Listener {
             return;
         }
         if (p.hasPermission("sysguard.chat.bypass")) return;
-        if (muted) {
+        int weight = Punishments.weight(p);
+        if (muted && plugin.punishments().canAffect(mutedBy, weight)) {
             event.setCancelled(true);
             plugin.lang().send(p, "chat.is-muted");
             return;
         }
         long now = System.currentTimeMillis();
         long wait = lastMessage.getOrDefault(id, 0L) + slow() * 1000L - now;
-        if (wait > 0) {
+        if (wait > 0 && plugin.punishments().canAffect(slowBy, weight)) {
             event.setCancelled(true);
             plugin.lang().send(p, "chat.wait", "time", Util.formatDuration(wait));
             return;
