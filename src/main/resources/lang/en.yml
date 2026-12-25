@@ -22,6 +22,29 @@
   "duration": "<red>Invalid duration. E.g. 30m, 2h, 7d, perm"
   "disabled": "<red>Command disabled."
   "on-duty": "<red><white>{player}</white> is in staff mode."
+"offline":
+  "inv-title": "<dark_gray>{player}'s inventory (offline)"
+  "ender-title": "<dark_gray>{player}'s ender chest (offline)"
+  "saved-at": "<gray>Read only. Saved on <white>{date}</white>."
+  "no-data": "<red>No saved data for <white>{player}</white>: it is saved when they log out."
+  "teleported": "<gray>Teleported to where <white>{player}</white> logged out."
+  "frozen": "<gray><white>{player}</white> will be frozen on join."
+  "unfrozen": "<gray><white>{player}</white> will no longer be frozen."
+  "header": "<gray>Offline players, page {page} (<white>{count}</white>):"
+  "line": "<white>{player}<gray> — last seen {date}"
+"pending":
+  "queued": "<gray><white>{action}</white> will apply to <white>{player}</white> on join."
+  "applied": "<gray>Applied to <white>{player}</white> on join: <white>{action}</white> (<white>{staff}</white>)."
+  "cancelled": "<gray>Cancelled pending actions for <white>{player}</white>: <white>{count}</white>."
+  "header": "<gray>Pending for <white>{player}</white> ({count}):"
+  "line": "<white>{action}<gray> — {staff}, {date}"
+"action":
+  "clearinv": "clear inventory"
+  "heal": "heal"
+  "feed": "feed"
+  "gamemode": "change gamemode"
+  "bring": "bring"
+  "restore": "restore inventory"
 "restore":
   "header": "<gray>Backups of <white>{player}</white>. Use <white>/sg restore {player} \\<number></white>:"
   "line": "<white>{number}<gray> — {date}"
@@ -29,6 +52,7 @@
   "done": "<green>Backup {number} restored to {player}."
   "failed": "<red>Couldn't read that backup."
 "usage":
+  "pending": "<red>Usage: <white>/pending <player> [cancel]"
   "jail": "<red>Usage: <white>/jail <player> [duration] <reason>"
   "unjail": "<red>Usage: <white>/unjail <player>"
   "restore": "<red>Usage: <white>/sg restore <player> [number]"
@@ -62,7 +86,7 @@
   "speed": "<red>Usage: <white>/speed <1-10>"
   "broadcast": "<red>Usage: <white>/broadcast <message>"
   "lang": "<red>Usage: <white>/sg lang <es|en>"
-"help": ["<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient> <gray>— help", "<aqua>/sg <gray>main menu", "<aqua>/staffmode /vanish /freeze /sc", "<aqua>/punish /ban /tempban /ipban /mute /tempmute /kick /warn", "<aqua>/unban /unmute /unwarn /history /note /alts /whois", "<aqua>/reports /report /helpop /chat /spy /stafflist", "<aqua>/invsee /endersee /clearinv /stp /shere /cps", "<aqua>/gm /fly /heal /feed /god /speed /bc", "<aqua>/sg reload | lang <es|en> | maintenance <on|off> | restore"]
+"help": ["<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient> <gray>— help", "<aqua>/sg <gray>main menu", "<aqua>/staffmode /vanish /freeze /sc", "<aqua>/punish /ban /tempban /ipban /mute /tempmute /kick /warn", "<aqua>/unban /unmute /unwarn /history /note /alts /whois", "<aqua>/reports /report /helpop /chat /spy /stafflist", "<aqua>/invsee /endersee /clearinv /stp /shere /cps", "<aqua>/gm /fly /heal /feed /god /speed /bc", "<aqua>/offline /pending", "<aqua>/sg reload | lang <es|en> | maintenance <on|off> | restore"]
 "staffmode":
   "enabled": "<green>Staff mode <bold>enabled</bold>."
   "disabled": "<gray>Staff mode disabled. Inventory restored."
@@ -270,6 +294,9 @@
       "name": "<red><bold>Cancel"
       "lore": ["<gray>{action}"]
   "main":
+    "offline":
+      "name": "<aqua><bold>Offline players"
+      "lore": ["<gray>Players who are away"]
     "setjail":
       "name": "<aqua><bold>Set jail here"
       "lore":
@@ -312,6 +339,9 @@
       "name": "<aqua><bold>Language: English"
       "lore": ["<gray>Click to switch to Español"]
   "players":
+    "offline":
+      "name": "<aqua><bold>Show offline players"
+      "lore": ["<gray>Sorted by last connection"]
     "title": "<gradient:#22d3ee:#818cf8><bold>Players</bold></gradient>"
     "search":
       "name": "<aqua><bold>Find player"
@@ -324,7 +354,10 @@
     "info":
       "name": "<aqua><bold>{player}"
       "online": ["<green>● Online", "<gray>UUID: <white>{uuid}", "<gray>IP: <white>{ip}", "<gray>World: <white>{world} ({x}, {y}, {z})", "<gray>Gamemode: <white>{gamemode}", "<gray>Health: <white>{health}", "<gray>Ping: <white>{ping}ms"]
-      "offline": ["<red>● Offline", "<gray>UUID: <white>{uuid}", "<gray>IP: <white>{ip}"]
+      "offline": ["<red>● Offline", "<gray>UUID: <white>{uuid}", "<gray>IP: <white>{ip}", "<gray>Last seen: <white>{last}"]
+    "pending":
+      "name": "<yellow><bold>Pending actions"
+      "lore": ["<gray>{actions}", "", "<red>Click to cancel them"]
     "punish":
       "name": "<aqua><bold>Punish"
       "lore": ["<gray>Templates or custom"]
@@ -386,6 +419,11 @@
     "kick":
       "name": "<aqua><bold>Custom kick"
       "lore": ["<gray>Type the reason"]
+  "offline":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Offline players</bold></gradient>"
+    "entry":
+      "name": "<gray><bold>{player}"
+      "lore": ["<gray>Last seen: <white>{last}", "", "<yellow>Click to manage"]
   "history":
     "title": "<gradient:#22d3ee:#818cf8><bold>History: {player}</bold></gradient>"
   "active":

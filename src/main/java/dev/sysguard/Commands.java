@@ -17,6 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 public final class Commands implements TabExecutor {
     private enum Duration { NONE, OPTIONAL, REQUIRED }
@@ -45,12 +46,23 @@ public final class Commands implements TabExecutor {
     }
 
     private Player online(CommandSender sender, String name) {
-        Player p = Bukkit.getPlayerExact(name);
-        if (p == null || (sender instanceof Player s && !s.canSee(p))) {
-            lang().send(sender, "error.offline", "player", name);
-            return null;
-        }
+        Player p = visible(sender, name);
+        if (p == null) lang().send(sender, "error.offline", "player", name);
         return p;
+    }
+
+    /** Conectado y visible para quien ejecuta: un vanish oculto cuenta como desconectado. */
+    private Player visible(CommandSender sender, String name) {
+        Player p = Bukkit.getPlayerExact(name);
+        return p == null || (sender instanceof Player s && !s.canSee(p)) ? null : p;
+    }
+
+    /** Para lo que también funciona con jugadores desconectados. */
+    private void either(CommandSender sender, String name, Consumer<Player> online,
+                        Consumer<Punishments.Target> offline) {
+        Player p = visible(sender, name);
+        if (p != null) online.accept(p);
+        else plugin.punishments().resolve(sender, name, offline);
     }
 
     private boolean can(CommandSender sender, String permission) {
@@ -89,10 +101,11 @@ public final class Commands implements TabExecutor {
             case "freeze" -> {
                 if (args.length < 1) usage(sender, name);
                 else {
-                    Player t = online(sender, args[0]);
-                    if (t != null && allowedOn(sender, t)) {
-                        plugin.staff().setFrozen(sender, t, !plugin.staff().isFrozen(t.getUniqueId()));
-                    }
+                    either(sender, args[0], t -> {
+                        if (allowedOn(sender, t)) {
+                            plugin.staff().setFrozen(sender, t, !plugin.staff().isFrozen(t.getUniqueId()));
+                        }
+                    }, t -> plugin.offline().toggleFreeze(sender, t));
                 }
             }
             case "staffchat" -> {
@@ -162,17 +175,16 @@ public final class Commands implements TabExecutor {
             case "invsee", "endersee" -> inspect(sender, name, args);
             case "clearinv" -> {
                 if (args.length < 1) usage(sender, name);
-                else {
-                    Player t = online(sender, args[0]);
-                    if (t == null || !allowedOn(sender, t)) break;
+                else either(sender, args[0], t -> {
+                    if (!allowedOn(sender, t)) return;
                     if (plugin.staff().onDuty(t) || plugin.jail().isJailed(t.getUniqueId())) {
                         lang().send(sender, "error.on-duty", "player", t.getName());
-                        break;
+                        return;
                     }
                     t.getInventory().clear();
                     lang().send(sender, "player.cleared", "player", t.getName());
                     plugin.audit(SysGuard.nameOf(sender), "CLEARINV " + t.getName());
-                }
+                }, t -> plugin.offline().queue(sender, t, "clearinv", ""));
             }
             case "alts" -> {
                 if (args.length < 1) usage(sender, name);
@@ -206,18 +218,24 @@ public final class Commands implements TabExecutor {
                 lang().send(sender, "stafflist", "count", names.size(), "staff", String.join(", ", names));
             }
             case "cps" -> cps(sender, args);
+            case "offline" -> offlineList(sender, args);
+            case "pending" -> pending(sender, args);
             case "stp", "shere" -> {
                 Player p = player(sender);
                 if (p == null) break;
                 if (args.length < 1) usage(sender, name);
                 else {
-                    Player t = online(sender, args[0]);
-                    if (t == null) break;
-                    if (name.equals("stp")) p.teleport(t);
-                    else if (allowedOn(p, t)) t.teleport(p);
-                    else break;
-                    lang().send(p, name.equals("stp") ? "teleport.to" : "teleport.here", "player", t.getName());
-                    plugin.audit(p.getName(), name.toUpperCase(Locale.ROOT) + " " + t.getName());
+                    boolean go = name.equals("stp");
+                    either(sender, args[0], t -> {
+                        if (go) p.teleport(t);
+                        else if (allowedOn(p, t)) t.teleport(p);
+                        else return;
+                        lang().send(p, go ? "teleport.to" : "teleport.here", "player", t.getName());
+                        plugin.audit(p.getName(), name.toUpperCase(Locale.ROOT) + " " + t.getName());
+                    }, t -> {
+                        if (go) plugin.offline().teleport(p, t);
+                        else plugin.offline().queue(p, t, "bring", OfflineService.encode(p.getLocation()));
+                    });
                 }
             }
             case "gm" -> gamemode(sender, args);
@@ -306,15 +324,22 @@ public final class Commands implements TabExecutor {
             usage(sender, "restore");
             return;
         }
-        Player t = online(sender, args[1]);
-        if (t == null || (t != sender && !allowedOn(sender, t))) return;
-        var backups = plugin.staff().backups(t.getUniqueId());
+        either(sender, args[1], t -> {
+            if (t == sender || allowedOn(sender, t)) restore(sender, args, t.getUniqueId(), t.getName(), t);
+        }, t -> {
+            if (plugin.punishments().canTarget(sender, t)) restore(sender, args, t.uuid(), t.name(), null);
+        });
+    }
+
+    /** t es null si el jugador está desconectado: la copia se repone cuando vuelva. */
+    private void restore(CommandSender sender, String[] args, UUID id, String player, Player t) {
+        var backups = plugin.staff().backups(id);
         if (backups.isEmpty()) {
-            lang().send(sender, "restore.none", "player", t.getName());
+            lang().send(sender, "restore.none", "player", player);
             return;
         }
         if (args.length < 3) {
-            lang().send(sender, "restore.header", "player", t.getName());
+            lang().send(sender, "restore.header", "player", player);
             for (int i = 0; i < backups.size(); i++) {
                 String name = backups.get(i).getName();
                 long time = Long.parseLong(name.substring(name.lastIndexOf('-') + 1, name.length() - 4));
@@ -325,11 +350,14 @@ public final class Commands implements TabExecutor {
         long n = number(args[2]);
         if (n < 1 || n > backups.size()) {
             usage(sender, "restore");
-        } else if (plugin.staff().onDuty(t) || plugin.jail().isJailed(t.getUniqueId())) {
-            lang().send(sender, "error.on-duty", "player", t.getName());
+        } else if (t == null) {
+            plugin.offline().queue(sender, new Punishments.Target(id, player, "", 0), "restore",
+                    backups.get((int) n - 1).getName());
+        } else if (plugin.staff().onDuty(t) || plugin.jail().isJailed(id)) {
+            lang().send(sender, "error.on-duty", "player", player);
         } else if (plugin.staff().restoreBackup(t, backups.get((int) n - 1))) {
-            lang().send(sender, "restore.done", "player", t.getName(), "number", n);
-            plugin.audit(SysGuard.nameOf(sender), "RESTORE " + t.getName() + " #" + n);
+            lang().send(sender, "restore.done", "player", player, "number", n);
+            plugin.audit(SysGuard.nameOf(sender), "RESTORE " + player + " #" + n);
         } else {
             lang().send(sender, "restore.failed");
         }
@@ -365,12 +393,51 @@ public final class Commands implements TabExecutor {
             usage(sender, name);
             return;
         }
-        Player t = online(sender, args[0]);
-        if (t == null || !allowedOn(p, t)) return;
-        var inventory = name.equals("invsee") ? t.getInventory() : t.getEnderChest();
-        p.openInventory(inventory);
-        StaffListener.INSPECTING.put(p.getUniqueId(), inventory);
-        plugin.audit(p.getName(), name.toUpperCase(Locale.ROOT) + " " + t.getName());
+        either(sender, args[0], t -> {
+            if (!allowedOn(p, t)) return;
+            var inventory = name.equals("invsee") ? t.getInventory() : t.getEnderChest();
+            p.openInventory(inventory);
+            StaffListener.INSPECTING.put(p.getUniqueId(), inventory);
+            plugin.audit(p.getName(), name.toUpperCase(Locale.ROOT) + " " + t.getName());
+        }, t -> plugin.offline().inspect(p, t, name.equals("endersee")));
+    }
+
+    private void offlineList(CommandSender sender, String[] args) {
+        if (sender instanceof Player p) {
+            plugin.menus().offline(p);
+            return;
+        }
+        int page = (int) Math.max(1, Math.min(args.length > 0 ? number(args[0]) : 1, 1000));
+        plugin.then(plugin.db().recentPlayers(page * 15 + Bukkit.getOnlinePlayers().size()), list -> {
+            var away = list.stream().filter(d -> Bukkit.getPlayer(d.uuid()) == null)
+                    .skip((page - 1) * 15L).limit(15).toList();
+            lang().send(sender, "offline.header", "page", page, "count", away.size());
+            for (var d : away) {
+                sender.sendMessage(lang().text("offline.line", "player", d.name(), "date", lang().date(d.lastSeen())));
+            }
+        });
+    }
+
+    /** /pending <jugador> [cancel] */
+    private void pending(CommandSender sender, String[] args) {
+        if (args.length < 1 || (args.length > 1 && !args[1].equalsIgnoreCase("cancel"))) {
+            usage(sender, "pending");
+            return;
+        }
+        plugin.punishments().resolve(sender, args[0], t -> {
+            if (args.length > 1) {
+                plugin.offline().cancel(sender, t);
+                return;
+            }
+            plugin.then(plugin.db().pending(t.uuid()), list -> {
+                var actions = OfflineService.actions(list);
+                lang().send(sender, "pending.header", "player", t.name(), "count", actions.size());
+                for (var a : actions) {
+                    sender.sendMessage(lang().text("pending.line", "action", plugin.offline().label(a.action()),
+                            "staff", a.staffName(), "date", lang().date(a.created())));
+                }
+            });
+        });
     }
 
     private void history(CommandSender sender, String[] args) {
@@ -551,18 +618,41 @@ public final class Commands implements TabExecutor {
             usage(sender, "gm");
             return;
         }
-        Player t = args.length < 2 ? player(sender)
-                : can(sender, "sysguard.gm.others") ? online(sender, args[1]) : null;
-        if (t == null || (t != sender && !allowedOn(sender, t))) return;
+        if (args.length < 2) {
+            Player self = player(sender);
+            if (self != null) setGameMode(sender, self, mode);
+        } else if (can(sender, "sysguard.gm.others")) {
+            either(sender, args[1], t -> {
+                if (t == sender || allowedOn(sender, t)) setGameMode(sender, t, mode);
+            }, t -> plugin.offline().queue(sender, t, "gamemode", mode.name()));
+        }
+    }
+
+    private void setGameMode(CommandSender sender, Player t, GameMode mode) {
         t.setGameMode(mode);
         lang().send(sender, "player.gamemode", "player", t.getName(), "mode", mode.name());
         plugin.audit(SysGuard.nameOf(sender), "GAMEMODE " + mode + " " + t.getName());
     }
 
     private void utility(CommandSender sender, String name, String[] args) {
-        Player t = args.length < 1 ? player(sender)
-                : can(sender, "sysguard." + name + ".others") ? online(sender, args[0]) : null;
-        if (t == null || (t != sender && !allowedOn(sender, t))) return;
+        if (args.length < 1) {
+            Player self = player(sender);
+            if (self != null) utility(sender, name, self);
+        } else if (can(sender, "sysguard." + name + ".others")) {
+            Consumer<Player> online = t -> {
+                if (t == sender || allowedOn(sender, t)) utility(sender, name, t);
+            };
+            // fly y god son estados de la sesión: solo tienen sentido conectado.
+            if (name.equals("heal") || name.equals("feed")) {
+                either(sender, args[0], online, t -> plugin.offline().queue(sender, t, name, ""));
+            } else {
+                Player t = online(sender, args[0]);
+                if (t != null) online.accept(t);
+            }
+        }
+    }
+
+    private void utility(CommandSender sender, String name, Player t) {
         switch (name) {
             case "fly" -> {
                 boolean on = !t.getAllowFlight();
@@ -613,6 +703,11 @@ public final class Commands implements TabExecutor {
             case "gm" -> {
                 if (i == 1) options.addAll(List.of("survival", "creative", "adventure", "spectator"));
                 else if (i == 2) addPlayers(sender, options);
+            }
+            case "offline" -> { }
+            case "pending" -> {
+                if (i == 1) addPlayers(sender, options);
+                else if (i == 2) options.add("cancel");
             }
             case "setjail", "deljail", "speed", "staffmode", "stafflist", "broadcast", "helpop", "staffchat", "unwarn" -> { }
             default -> {

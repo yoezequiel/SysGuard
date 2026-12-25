@@ -89,6 +89,12 @@ commands:
     permission: sysguard.stafflist
   cps:
     permission: sysguard.cps
+  offline:
+    aliases: [desconectados, offlinelist]
+    permission: sysguard.offline
+  pending:
+    aliases: [pendientes]
+    permission: sysguard.offline
   stp:
     permission: sysguard.teleport
   shere:
@@ -146,6 +152,7 @@ permissions:
       sysguard.menu: true
       sysguard.mute: true
       sysguard.note: true
+      sysguard.offline: true
       sysguard.punish: true
       sysguard.punish.permanent: true
       sysguard.reports: true
@@ -185,6 +192,7 @@ permissions:
       sysguard.unmute: true
       sysguard.punish: true
       sysguard.history: true
+      sysguard.offline: true
       sysguard.reports: true
       sysguard.note: true
       sysguard.invsee: true
@@ -258,6 +266,8 @@ permissions:
   sysguard.mute:
     default: op
   sysguard.note:
+    default: op
+  sysguard.offline:
     default: op
   sysguard.punish:
     default: op

@@ -28,6 +28,7 @@ public final class SysGuard extends JavaPlugin {
     private ChatListener chat;
     private Menus menus;
     private JailService jail;
+    private OfflineService offline;
     private HttpClient http;
 
     @Override
@@ -47,6 +48,7 @@ public final class SysGuard extends JavaPlugin {
         chat = new ChatListener(this);
         menus = new Menus(this);
         jail = new JailService(this);
+        offline = new OfflineService(this);
 
         var pm = getServer().getPluginManager();
         pm.registerEvents(new StaffListener(this), this);
@@ -62,6 +64,7 @@ public final class SysGuard extends JavaPlugin {
             then(db.activeJail(p.getUniqueId()), sentence -> {
                 jail.cache(p.getUniqueId(), sentence);
                 jail.handleJoin(p);
+                offline.handleJoin(p);
             });
         }
         getLogger().info("SysGuard " + getDescription().getVersion() + " activo / enabled (Minecraft "
@@ -74,6 +77,7 @@ public final class SysGuard extends JavaPlugin {
         for (Player p : Bukkit.getOnlinePlayers()) p.closeInventory();
         if (jail != null) jail.shutdown();
         if (staff != null) staff.shutdown();
+        if (offline != null) offline.shutdown();
         if (db != null) db.close();
     }
 
@@ -90,6 +94,7 @@ public final class SysGuard extends JavaPlugin {
     public ChatListener chat() { return chat; }
     public Menus menus() { return menus; }
     public JailService jail() { return jail; }
+    public OfflineService offline() { return offline; }
 
     /** Ejecuta el consumidor en el hilo principal cuando termina la consulta. */
     public <T> void then(CompletableFuture<T> future, Consumer<T> consumer) {

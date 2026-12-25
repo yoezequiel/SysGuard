@@ -148,6 +148,7 @@ menus:
   main:
     rows: 5
     players:     { slot: 11, material: PLAYER_HEAD }
+    offline:     { slot: 12, material: SKELETON_SKULL }
     reports:     { slot: 13, material: WRITABLE_BOOK }
     punishments: { slot: 15, material: ANVIL }
     staffmode:   { slot: 20, material: DIAMOND_CHESTPLATE }

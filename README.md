@@ -18,6 +18,7 @@ Idioma: `language: es|en` en `config.yml` (y `/sg reload`), `/sg lang en`, o el 
 | Sanciones | `/punish` `/ban` `/tempban` `/ipban` `/unban` `/mute` `/tempmute` `/unmute` `/kick` `/warn` `/unwarn` |
 | Información | `/history` `/note` `/alts` `/whois` |
 | Reportes | `/report` `/reports` `/helpop` |
+| Desconectados | `/offline [página]` `/pending <jugador> [cancel]` |
 | Inspección | `/invsee` `/endersee` `/clearinv` `/cps` |
 | Chat | `/chat [clear\|mute\|slow]` `/spy` `/broadcast` |
 | Utilidad | `/stp` `/shere` `/gm` `/fly` `/heal` `/feed` `/god` `/speed` |
@@ -41,6 +42,22 @@ Compatible con LuckPerms.
 El preso no lee ni escribe en el chat, no usa comandos (salvo los de `jail.allowed-commands`), no puede salir del
 radio y se le guardan inventario y armadura, que recupera al terminar. Por defecto solo cuenta el tiempo conectado.
 Los mensajes de entrada, salida y muerte del juego, y los que otros plugins envíen directamente, sí le llegan.
+
+## Jugadores desconectados
+`/offline` (o el botón del panel y del menú de jugadores) los lista del más reciente al más antiguo. Solo aparecen
+quienes han entrado con SysGuard instalado.
+
+| Sobre un desconectado | Qué pasa |
+|---|---|
+| Sanciones, historial, notas, alts, whois | Igual que conectado. La advertencia se le muestra al volver. |
+| `/invsee` `/endersee` | Foto de solo lectura tomada cuando se desconectó. |
+| `/stp` | Vas al punto donde se desconectó. |
+| `/freeze` | Queda congelado al entrar. |
+| `/clearinv` `/heal` `/feed` `/gm` `/shere` `/sg restore` | Queda pendiente y se aplica al entrar. |
+
+Las acciones pendientes se ven y cancelan con `/pending <jugador>` o desde su menú. Si al entrar está preso, en modo
+staff o muerto, siguen pendientes hasta otra conexión. `/kick`, `/cps`, `/fly`, `/god` y `/vanish` requieren que esté
+conectado. La foto se guarda en `offline/<uuid>.yml`: no existe hasta que el jugador se desconecte una vez.
 
 ## Tiempos en el menú
 Cada sanción con duración ofrece dos tiempos recomendados y uno manual. Edítalos en

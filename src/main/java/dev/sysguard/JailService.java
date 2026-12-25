@@ -11,6 +11,7 @@ import org.bukkit.potion.PotionEffect;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -60,6 +61,12 @@ public final class JailService {
 
     // ---- Entrar y salir ----
     private File file(UUID id) { return new File(plugin.getDataFolder(), "jail/" + id + ".yml"); }
+
+    /** Pertenencias retenidas; null si no hay. */
+    List<?> storedInventory(UUID id) {
+        File file = file(id);
+        return file.exists() ? YamlConfiguration.loadConfiguration(file).getList("inventory") : null;
+    }
 
     public void sentence(UUID id, Punishment sentence) {
         sentences.put(id, sentence);

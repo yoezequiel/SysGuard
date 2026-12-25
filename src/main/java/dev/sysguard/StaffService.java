@@ -106,7 +106,7 @@ public final class StaffService {
         return data;
     }
 
-    private File backupDir() {
+    File backupDir() {
         return new File(plugin.getDataFolder(), "staffmode/backups");
     }
 

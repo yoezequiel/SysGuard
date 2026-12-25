@@ -98,6 +98,7 @@ public final class Menus {
     public void main(Player p) {
         Menu menu = create("main", plugin.getConfig().getInt("menus.main.rows", 5));
         button(p, menu, "main", "players", "sysguard.punish", () -> players(p));
+        button(p, menu, "main", "offline", "sysguard.offline", () -> offline(p));
         button(p, menu, "main", "reports", "sysguard.reports", () -> reports(p));
         button(p, menu, "main", "punishments", "sysguard.history", () -> activePunishments(p));
         button(p, menu, "main", "staffmode", "sysguard.staffmode", () -> {
@@ -141,61 +142,119 @@ public final class Menus {
                 o -> Compat.head(o, lang().text("menu.players.entry.name", "player", o.getName()),
                         lang().lines("menu.players.entry.lore", "ping", o.getPing(), "world", o.getWorld().getName())),
                 (o, click) -> player(p, o.getName()), () -> main(p),
-                menu -> menu.set(47, icon("players", "search", "NAME_TAG"),
-                        c -> plugin.chat().prompt(p, "prompt.player", name -> player(p, name))));
+                menu -> {
+                    search(p, menu);
+                    if (p.hasPermission("sysguard.offline")) {
+                        menu.set(51, icon("players", "offline", "SKELETON_SKULL"), c -> offline(p));
+                    }
+                });
+    }
+
+    private void search(Player p, Menu menu) {
+        menu.set(47, icon("players", "search", "NAME_TAG"),
+                c -> plugin.chat().prompt(p, "prompt.player", name -> player(p, name)));
+    }
+
+    /** Desconectados, del más reciente al más antiguo. */
+    public void offline(Player p) {
+        plugin.then(plugin.db().recentPlayers(450 + Bukkit.getOnlinePlayers().size()), list -> {
+            var away = list.stream().filter(d -> {
+                Player o = Bukkit.getPlayer(d.uuid());
+                return o == null || !p.canSee(o);
+            }).limit(450).toList();
+            paged(p, "offline", away, 0,
+                    d -> Compat.head(Bukkit.getOfflinePlayer(d.uuid()),
+                            lang().text("menu.offline.entry.name", "player", d.name()),
+                            lang().lines("menu.offline.entry.lore", "last", lang().date(d.lastSeen()))),
+                    (d, click) -> player(p, d.name()), () -> main(p), menu -> search(p, menu));
+        });
     }
 
     public void player(Player p, String name) {
         plugin.punishments().resolve(p, name, target -> {
-            Player online = Bukkit.getPlayer(target.uuid());
-            String n = target.name();
-            Menu menu = create("player", 5, "player", n);
-            var lore = lang().lines(online != null ? "menu.player.info.online" : "menu.player.info.offline",
-                    "uuid", target.uuid(),
-                    "ip", p.hasPermission("sysguard.ip") ? target.ip() : "-",
-                    "world", online == null ? "-" : online.getWorld().getName(),
-                    "x", online == null ? "-" : online.getLocation().getBlockX(),
-                    "y", online == null ? "-" : online.getLocation().getBlockY(),
-                    "z", online == null ? "-" : online.getLocation().getBlockZ(),
-                    "gamemode", online == null ? "-" : online.getGameMode().name(),
-                    "health", online == null ? "-" : Math.round(online.getHealth()),
-                    "ping", online == null ? "-" : online.getPing());
-            menu.set(4, Compat.head(Bukkit.getOfflinePlayer(target.uuid()),
-                    lang().text("menu.player.info.name", "player", n), lore));
-            button(p, menu, "player", "punish", "sysguard.punish", () -> punish(p, n));
-            button(p, menu, "player", "history", "sysguard.history", () -> history(p, n));
-            button(p, menu, "player", "notes", "sysguard.note", () -> notes(p, n));
-            button(p, menu, "player", "alts", "sysguard.alts", () -> {
-                p.closeInventory();
-                run(p, "alts " + n);
-            });
-            if (online != null) {
-                button(p, menu, "player", "freeze", "sysguard.freeze", () -> {
-                    run(p, "freeze " + n);
-                    player(p, n);
-                });
-                button(p, menu, "player", "invsee", "sysguard.invsee", () -> run(p, "invsee " + n));
-                button(p, menu, "player", "endersee", "sysguard.endersee", () -> run(p, "endersee " + n));
-                button(p, menu, "player", "teleport", "sysguard.teleport", () -> {
-                    p.closeInventory();
-                    run(p, "stp " + n);
-                });
-                button(p, menu, "player", "bring", "sysguard.teleport", () -> run(p, "shere " + n));
-                button(p, menu, "player", "heal", "sysguard.heal.others", () -> run(p, "heal " + n));
-                button(p, menu, "player", "cps", "sysguard.cps", () -> {
-                    p.closeInventory();
-                    run(p, "cps " + n);
-                });
-                button(p, menu, "player", "clear", "sysguard.clearinv",
-                        () -> confirm(p, lang().raw("menu.player.clear.name"), () -> {
-                            run(p, "clearinv " + n);
-                            player(p, n);
-                        }, () -> player(p, n)));
+            Player found = Bukkit.getPlayer(target.uuid());
+            if (found != null && p.canSee(found)) {
+                playerMenu(p, target, found, 0, List.of());
+                return;
             }
-            back(menu, () -> players(p));
-            open(p, menu);
+            plugin.then(plugin.db().playerById(target.uuid()), data ->
+                    plugin.then(plugin.db().pending(target.uuid()), pending -> playerMenu(p, target, null,
+                            data == null ? 0 : data.lastSeen(), OfflineService.actions(pending))));
         });
     }
+
+    /** online es null si está desconectado (o en vanish y no se le puede ver). */
+    private void playerMenu(Player p, Punishments.Target target, Player online, long lastSeen,
+                            List<Database.Pending> pending) {
+        if (!p.isOnline()) return;
+        String n = target.name();
+        Menu menu = create("player", 5, "player", n);
+        var lore = lang().lines(online != null ? "menu.player.info.online" : "menu.player.info.offline",
+                "uuid", target.uuid(),
+                "ip", p.hasPermission("sysguard.ip") ? target.ip() : "-",
+                "last", lastSeen == 0 ? "-" : lang().date(lastSeen),
+                "world", online == null ? "-" : online.getWorld().getName(),
+                "x", online == null ? "-" : online.getLocation().getBlockX(),
+                "y", online == null ? "-" : online.getLocation().getBlockY(),
+                "z", online == null ? "-" : online.getLocation().getBlockZ(),
+                "gamemode", online == null ? "-" : online.getGameMode().name(),
+                "health", online == null ? "-" : Math.round(online.getHealth()),
+                "ping", online == null ? "-" : online.getPing());
+        menu.set(4, Compat.head(Bukkit.getOfflinePlayer(target.uuid()),
+                lang().text("menu.player.info.name", "player", n), lore));
+        button(p, menu, "player", "punish", "sysguard.punish", () -> punish(p, n));
+        button(p, menu, "player", "history", "sysguard.history", () -> history(p, n));
+        button(p, menu, "player", "notes", "sysguard.note", () -> notes(p, n));
+        button(p, menu, "player", "alts", "sysguard.alts", () -> {
+            p.closeInventory();
+            run(p, "alts " + n);
+        });
+        // Los mismos comandos sirven estando desconectado: miran la foto o dejan la acción pendiente.
+        button(p, menu, "player", "freeze", "sysguard.freeze", () -> {
+            run(p, "freeze " + n);
+            later(() -> player(p, n));
+        });
+        button(p, menu, "player", "invsee", "sysguard.invsee", () -> run(p, "invsee " + n));
+        button(p, menu, "player", "endersee", "sysguard.endersee", () -> run(p, "endersee " + n));
+        button(p, menu, "player", "teleport", "sysguard.teleport", () -> {
+            p.closeInventory();
+            run(p, "stp " + n);
+        });
+        button(p, menu, "player", "bring", "sysguard.teleport", () -> {
+            run(p, "shere " + n);
+            if (online == null) later(() -> player(p, n));
+        });
+        button(p, menu, "player", "heal", "sysguard.heal.others", () -> {
+            run(p, "heal " + n);
+            if (online == null) later(() -> player(p, n));
+        });
+        button(p, menu, "player", "clear", "sysguard.clearinv",
+                () -> confirm(p, lang().raw("menu.player.clear.name"), () -> {
+                    run(p, "clearinv " + n);
+                    later(() -> player(p, n));
+                }, () -> player(p, n)));
+        if (online != null) {
+            button(p, menu, "player", "cps", "sysguard.cps", () -> {
+                p.closeInventory();
+                run(p, "cps " + n);
+            });
+        }
+        if (!pending.isEmpty() && p.hasPermission("sysguard.offline")) {
+            menu.set(34, icon("player", "pending", "HOPPER", "actions", String.join(", ",
+                    pending.stream().map(a -> plugin.offline().label(a.action())).toArray(String[]::new))), c -> {
+                run(p, "pending " + n + " cancel");
+                later(() -> player(p, n));
+            });
+        }
+        back(menu, () -> {
+            if (online != null || !p.hasPermission("sysguard.offline")) players(p);
+            else offline(p);
+        });
+        open(p, menu);
+    }
+
+    /** Reabrir un menú cuando el comando ya haya escrito en la base de datos. */
+    private void later(Runnable action) { Bukkit.getScheduler().runTaskLater(plugin, action, 5L); }
 
     // ---- Sancionar ----
     public void punish(Player p, String name) {

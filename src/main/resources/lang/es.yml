@@ -22,6 +22,29 @@
   "duration": "<red>Duración no válida. Ej: 30m, 2h, 7d, perm"
   "disabled": "<red>Comando desactivado."
   "on-duty": "<red><white>{player}</white> está en modo staff."
+"offline":
+  "inv-title": "<dark_gray>Inventario de {player} (offline)"
+  "ender-title": "<dark_gray>Ender de {player} (offline)"
+  "saved-at": "<gray>Solo lectura. Foto del <white>{date}</white>."
+  "no-data": "<red>No hay datos guardados de <white>{player}</white>: se guardan cuando se desconecta."
+  "teleported": "<gray>Teletransportado a donde se desconectó <white>{player}</white>."
+  "frozen": "<gray><white>{player}</white> quedará congelado al entrar."
+  "unfrozen": "<gray><white>{player}</white> ya no quedará congelado."
+  "header": "<gray>Desconectados, página {page} (<white>{count}</white>):"
+  "line": "<white>{player}<gray> — última vez {date}"
+"pending":
+  "queued": "<gray><white>{action}</white> se aplicará a <white>{player}</white> cuando entre."
+  "applied": "<gray>Aplicado a <white>{player}</white> al entrar: <white>{action}</white> (<white>{staff}</white>)."
+  "cancelled": "<gray>Acciones pendientes canceladas de <white>{player}</white>: <white>{count}</white>."
+  "header": "<gray>Pendiente para <white>{player}</white> ({count}):"
+  "line": "<white>{action}<gray> — {staff}, {date}"
+"action":
+  "clearinv": "vaciar inventario"
+  "heal": "curar"
+  "feed": "alimentar"
+  "gamemode": "cambiar modo de juego"
+  "bring": "traer"
+  "restore": "restaurar inventario"
 "restore":
   "header": "<gray>Copias de <white>{player}</white>. Usa <white>/sg restore {player} \\<número></white>:"
   "line": "<white>{number}<gray> — {date}"
@@ -29,6 +52,7 @@
   "done": "<green>Copia {number} restaurada a {player}."
   "failed": "<red>No se pudo leer esa copia."
 "usage":
+  "pending": "<red>Uso: <white>/pending <jugador> [cancel]"
   "jail": "<red>Uso: <white>/jail <jugador> [duración] <motivo>"
   "unjail": "<red>Uso: <white>/unjail <jugador>"
   "restore": "<red>Uso: <white>/sg restore <jugador> [número]"
@@ -62,7 +86,7 @@
   "speed": "<red>Uso: <white>/speed <1-10>"
   "broadcast": "<red>Uso: <white>/broadcast <mensaje>"
   "lang": "<red>Uso: <white>/sg lang <es|en>"
-"help": ["<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient> <gray>— ayuda", "<aqua>/sg <gray>menú principal", "<aqua>/staffmode /vanish /freeze /sc", "<aqua>/punish /ban /tempban /ipban /mute /tempmute /kick /warn", "<aqua>/unban /unmute /unwarn /history /note /alts /whois", "<aqua>/reports /report /helpop /chat /spy /stafflist", "<aqua>/invsee /endersee /clearinv /stp /shere /cps", "<aqua>/gm /fly /heal /feed /god /speed /bc", "<aqua>/sg reload | lang <es|en> | maintenance <on|off> | restore"]
+"help": ["<gradient:#22d3ee:#818cf8><bold>SysGuard</bold></gradient> <gray>— ayuda", "<aqua>/sg <gray>menú principal", "<aqua>/staffmode /vanish /freeze /sc", "<aqua>/punish /ban /tempban /ipban /mute /tempmute /kick /warn", "<aqua>/unban /unmute /unwarn /history /note /alts /whois", "<aqua>/reports /report /helpop /chat /spy /stafflist", "<aqua>/invsee /endersee /clearinv /stp /shere /cps", "<aqua>/gm /fly /heal /feed /god /speed /bc", "<aqua>/offline /pending", "<aqua>/sg reload | lang <es|en> | maintenance <on|off> | restore"]
 "staffmode":
   "enabled": "<green>Modo staff <bold>activado</bold>."
   "disabled": "<gray>Modo staff desactivado. Inventario restaurado."
@@ -270,6 +294,9 @@
       "name": "<red><bold>Cancelar"
       "lore": ["<gray>{action}"]
   "main":
+    "offline":
+      "name": "<aqua><bold>Desconectados"
+      "lore": ["<gray>Jugadores que no están"]
     "setjail":
       "name": "<aqua><bold>Fijar cárcel aquí"
       "lore":
@@ -312,6 +339,9 @@
       "name": "<aqua><bold>Idioma: Español"
       "lore": ["<gray>Clic para cambiar a English"]
   "players":
+    "offline":
+      "name": "<aqua><bold>Ver desconectados"
+      "lore": ["<gray>Ordenados por última conexión"]
     "title": "<gradient:#22d3ee:#818cf8><bold>Jugadores</bold></gradient>"
     "search":
       "name": "<aqua><bold>Buscar jugador"
@@ -324,7 +354,10 @@
     "info":
       "name": "<aqua><bold>{player}"
       "online": ["<green>● Conectado", "<gray>UUID: <white>{uuid}", "<gray>IP: <white>{ip}", "<gray>Mundo: <white>{world} ({x}, {y}, {z})", "<gray>Modo: <white>{gamemode}", "<gray>Vida: <white>{health}", "<gray>Ping: <white>{ping}ms"]
-      "offline": ["<red>● Desconectado", "<gray>UUID: <white>{uuid}", "<gray>IP: <white>{ip}"]
+      "offline": ["<red>● Desconectado", "<gray>UUID: <white>{uuid}", "<gray>IP: <white>{ip}", "<gray>Última vez: <white>{last}"]
+    "pending":
+      "name": "<yellow><bold>Acciones pendientes"
+      "lore": ["<gray>{actions}", "", "<red>Clic para cancelarlas"]
     "punish":
       "name": "<aqua><bold>Sancionar"
       "lore": ["<gray>Plantillas o manual"]
@@ -386,6 +419,11 @@
     "kick":
       "name": "<aqua><bold>Expulsión manual"
       "lore": ["<gray>Escribes el motivo"]
+  "offline":
+    "title": "<gradient:#22d3ee:#818cf8><bold>Desconectados</bold></gradient>"
+    "entry":
+      "name": "<gray><bold>{player}"
+      "lore": ["<gray>Última vez: <white>{last}", "", "<yellow>Clic para gestionar"]
   "history":
     "title": "<gradient:#22d3ee:#818cf8><bold>Historial: {player}</bold></gradient>"
   "active":

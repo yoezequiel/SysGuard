@@ -33,6 +33,9 @@ public final class Database {
 
     public record Note(long id, UUID target, String author, String text, long created) {}
 
+    /** Acción que espera a que el jugador vuelva. weight es el de quien la pidió. */
+    public record Pending(String action, String value, String staffName, int weight, long created) {}
+
     private interface Query<T> { T run() throws SQLException; }
 
     private interface Mapper<T> { T map(ResultSet rs) throws SQLException; }
@@ -66,6 +69,8 @@ public final class Database {
             s.execute("CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY AUTOINCREMENT, target TEXT,"
                     + " author TEXT, text TEXT, created INTEGER)");
             s.execute("CREATE TABLE IF NOT EXISTS flags(uuid TEXT, flag TEXT, PRIMARY KEY(uuid, flag))");
+            s.execute("CREATE TABLE IF NOT EXISTS pending(uuid TEXT, action TEXT, value TEXT, staff_name TEXT,"
+                    + " weight INTEGER, created INTEGER, PRIMARY KEY(uuid, action))");
         }
     }
 
@@ -159,6 +164,10 @@ public final class Database {
 
     public CompletableFuture<PlayerData> playerById(UUID uuid) {
         return first(Database::player, "SELECT * FROM players WHERE uuid=?", uuid);
+    }
+
+    public CompletableFuture<List<PlayerData>> recentPlayers(int limit) {
+        return list(Database::player, "SELECT * FROM players ORDER BY last_seen DESC LIMIT ?", limit);
     }
 
     public CompletableFuture<List<PlayerData>> alts(UUID uuid) {
@@ -282,6 +291,22 @@ public final class Database {
 
     public CompletableFuture<Integer> deleteNote(long id, UUID target) {
         return update("DELETE FROM notes WHERE id=? AND target=?", id, target);
+    }
+
+    // ---- Acciones pendientes ----
+    public CompletableFuture<Integer> addPending(UUID uuid, String action, String value, String staffName, int weight) {
+        return update("INSERT OR REPLACE INTO pending VALUES(?,?,?,?,?,?)",
+                uuid, action, value, staffName, weight, System.currentTimeMillis());
+    }
+
+    public CompletableFuture<List<Pending>> pending(UUID uuid) {
+        return list(r -> new Pending(r.getString("action"), r.getString("value"), r.getString("staff_name"),
+                        r.getInt("weight"), r.getLong("created")),
+                "SELECT * FROM pending WHERE uuid=? ORDER BY created, rowid", uuid);
+    }
+
+    public CompletableFuture<Integer> deletePending(UUID uuid, String action) {
+        return update("DELETE FROM pending WHERE uuid=? AND action=?", uuid, action);
     }
 
     // ---- Estados persistentes ----

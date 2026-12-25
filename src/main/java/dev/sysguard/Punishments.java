@@ -186,6 +186,8 @@ public final class Punishments {
                 if (online != null) {
                     tell(online, "notice.warned", p);
                     Compat.sound(plugin, online, "warn");
+                } else {
+                    plugin.offline().warnLater(p);
                 }
             }
         }

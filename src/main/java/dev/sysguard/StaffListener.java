@@ -105,6 +105,7 @@ public final class StaffListener implements Listener {
         remember(p);
         staff().handleJoin(p);
         plugin.jail().handleJoin(p);
+        plugin.offline().handleJoin(p);
         plugin.then(plugin.db().alts(p.getUniqueId()), alts -> {
             if (!alts.isEmpty() && plugin.getConfig().getBoolean("alerts.alts", true)) {
                 plugin.notifyStaff("sysguard.alerts", "alert.alts", "player", p.getName(), "alts",
@@ -139,6 +140,7 @@ public final class StaffListener implements Listener {
         if (staff().isVanished(p.getUniqueId())) event.quitMessage(null);
         remember(p);
         staff().handleQuit(p);
+        plugin.offline().snapshot(p);
         plugin.jail().handleQuit(p);
         INSPECTING.remove(p.getUniqueId());
         CLICKS.remove(p.getUniqueId());
