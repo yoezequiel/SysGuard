@@ -224,6 +224,11 @@ public final class Database {
                 removedBy, target);
     }
 
+    /** Nuevo vencimiento (para reiniciar el reloj de una condena que todavía no empezó). */
+    public void setExpires(long id, long expires) {
+        update("UPDATE punishments SET expires=? WHERE id=? AND expires>0", expires, id);
+    }
+
     public void extend(long id, long millis) {
         update("UPDATE punishments SET expires=expires+? WHERE id=? AND expires>0", millis, id);
     }

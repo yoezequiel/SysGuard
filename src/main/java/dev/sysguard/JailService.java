@@ -25,6 +25,7 @@ public final class JailService {
     private final SysGuard plugin;
     private final Map<UUID, Punishment> sentences = new ConcurrentHashMap<>();
     private final Set<UUID> inside = ConcurrentHashMap.newKeySet();
+    private int ticks;
 
     public JailService(SysGuard plugin) {
         this.plugin = plugin;
@@ -137,7 +138,7 @@ public final class JailService {
             free(p); // condena retirada mientras estaba fuera
             return;
         }
-        sentence = skipOfflineTime(id, sentence);
+        sentence = file(id).exists() ? skipOfflineTime(id, sentence) : startClock(sentence);
         if (sentence.isActive()) {
             sentences.put(id, sentence);
             enter(p);
@@ -146,25 +147,48 @@ public final class JailService {
         }
     }
 
-    /** Si el tiempo desconectado no cuenta, se alarga la condena lo que estuvo fuera. */
+    private boolean countsOffline() { return plugin.getConfig().getBoolean("jail.count-offline-time", false); }
+
+    /**
+     * Todavía no pisó la cárcel (lo encarcelaron desconectado, o se fue antes de entrar):
+     * la condena empieza a contar ahora, con su duración completa.
+     */
+    private Punishment startClock(Punishment s) {
+        if (s.expires() == 0 || countsOffline()) return s;
+        long expires = System.currentTimeMillis() + Math.max(0, s.expires() - s.created());
+        plugin.db().setExpires(s.id(), expires);
+        return new Punishment(s.id(), s.type(), s.target(), s.targetName(), s.ip(), s.staffName(), s.reason(),
+                s.created(), expires, s.active(), s.removedBy());
+    }
+
+    /**
+     * Si el tiempo desconectado no cuenta, se alarga la condena lo que estuvo fuera.
+     * La salida se toma de quit-at; si el servidor se cayó sin guardarla, de la última marca seen-at.
+     */
     private Punishment skipOfflineTime(UUID id, Punishment s) {
         File file = file(id);
         if (!file.exists()) return s;
         YamlConfiguration data = YamlConfiguration.loadConfiguration(file);
         long quit = data.getLong("quit-at");
-        if (quit <= 0) return s;
+        if (quit <= 0) quit = data.getLong("seen-at");
         data.set("quit-at", null);
+        data.set("seen-at", System.currentTimeMillis());
         save(data, file);
-        if (s.expires() == 0 || plugin.getConfig().getBoolean("jail.count-offline-time", false)) return s;
+        if (quit <= 0) return s;
+        if (s.expires() == 0 || countsOffline()) return s;
         long away = Math.max(0, System.currentTimeMillis() - quit);
         plugin.db().extend(s.id(), away);
         return new Punishment(s.id(), s.type(), s.target(), s.targetName(), s.ip(), s.staffName(), s.reason(),
                 s.created(), s.expires() + away, s.active(), s.removedBy());
     }
 
+    /**
+     * La condena se queda en memoria: si vuelve a entrar mientras esta sesión todavía se cierra
+     * ("logged in from another location"), la salida vieja llega después del pre-login nuevo y,
+     * si se borrara, el preso quedaría libre. Solo release/served la quitan.
+     */
     public void handleQuit(Player p) {
         markQuit(p);
-        sentences.remove(p.getUniqueId());
         inside.remove(p.getUniqueId());
     }
 
@@ -194,7 +218,20 @@ public final class JailService {
         release(id);
     }
 
+    /** Cada minuto deja la hora en el archivo del preso, por si el servidor se cae sin apagarse. */
+    private void heartbeat() {
+        long now = System.currentTimeMillis();
+        for (UUID id : inside) {
+            File file = file(id);
+            if (!file.exists() || Bukkit.getPlayer(id) == null) continue;
+            YamlConfiguration data = YamlConfiguration.loadConfiguration(file);
+            data.set("seen-at", now);
+            save(data, file);
+        }
+    }
+
     private void tick() {
+        if (++ticks % 60 == 0) heartbeat();
         for (Map.Entry<UUID, Punishment> entry : sentences.entrySet()) {
             Player p = Bukkit.getPlayer(entry.getKey());
             if (p == null) continue;
