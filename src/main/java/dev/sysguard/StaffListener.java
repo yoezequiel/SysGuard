@@ -103,6 +103,8 @@ public final class StaffListener implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         Player p = event.getPlayer();
         remember(p);
+        // Antes que la cárcel o el modo staff toquen su inventario.
+        plugin.offline().applyEdits(p);
         staff().handleJoin(p);
         plugin.jail().handleJoin(p);
         plugin.offline().handleJoin(p);

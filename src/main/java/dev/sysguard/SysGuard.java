@@ -54,11 +54,14 @@ public final class SysGuard extends JavaPlugin {
         pm.registerEvents(new StaffListener(this), this);
         pm.registerEvents(chat, this);
         pm.registerEvents(new Menu.Events(this), this);
+        pm.registerEvents(offline.new EditorEvents(), this);
         new Commands(this).register();
 
         staff.start();
         // Por si el plugin se carga con jugadores ya conectados.
         for (Player p : Bukkit.getOnlinePlayers()) {
+            // Conectado sin que se le aplicara: ya no es seguro hacerlo.
+            offline.discardEdits(p);
             punishments.cacheMute(p.getUniqueId());
             staff.handleJoin(p);
             then(db.activeJail(p.getUniqueId()), sentence -> {
@@ -73,6 +76,7 @@ public final class SysGuard extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (offline != null) offline.closeEditors();
         // Cierra inventarios: sin el plugin, los menús dejarían de estar protegidos.
         for (Player p : Bukkit.getOnlinePlayers()) p.closeInventory();
         if (jail != null) jail.shutdown();

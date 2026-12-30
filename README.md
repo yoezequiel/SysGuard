@@ -33,7 +33,7 @@ Compatible con LuckPerms.
 - `sysguard.weight.<n>`: jerarquía (ver abajo).
 - `sysguard-exempt.punish`: inmune al staff. `sysguard-exempt.spy` y `sysguard-exempt.alerts`: fuera de spy
   y de las alertas. Van aparte para que el comodín `sysguard.*` de LuckPerms no los conceda.
-- `sysguard.invsee.modify`: sin él, los inventarios ajenos son de solo lectura.
+- `sysguard.invsee.modify`: sin él, los inventarios ajenos son de solo lectura, también los de desconectados.
 
 ## Cárcel
 1. Ve a la celda y ejecuta `/setjail` (o el botón del menú).
@@ -50,7 +50,7 @@ quienes han entrado con SysGuard instalado.
 | Sobre un desconectado | Qué pasa |
 |---|---|
 | Sanciones, historial, notas, alts, whois | Igual que conectado. La advertencia se le muestra al volver. |
-| `/invsee` `/endersee` | Foto de solo lectura tomada cuando se desconectó. |
+| `/invsee` `/endersee` | Foto tomada cuando se desconectó. Con `sysguard.invsee.modify` se puede editar y los cambios se aplican al entrar. |
 | `/stp` | Vas al punto donde se desconectó. |
 | `/freeze` | Queda congelado al entrar. |
 | `/clearinv` `/heal` `/feed` `/gm` `/shere` `/sg restore` | Queda pendiente y se aplica al entrar. |
@@ -58,6 +58,10 @@ quienes han entrado con SysGuard instalado.
 Las acciones pendientes se ven y cancelan con `/pending <jugador>` o desde su menú. Si al entrar está preso, en modo
 staff o muerto, siguen pendientes hasta otra conexión. `/kick`, `/cps`, `/fly`, `/god` y `/vanish` requieren que esté
 conectado. La foto se guarda en `offline/<uuid>.yml`: no existe hasta que el jugador se desconecte una vez.
+
+Una edición offline queda en `offline/edits/<uuid>.yml` y se aplica al entrar, antes que la cárcel o cualquier
+acción pendiente. Es de solo lectura si está preso, si otra persona lo está editando o si la foto puede estar
+desactualizada porque el servidor se apagó con él dentro. Si estuvo conectado sin que se aplicara, se descarta.
 
 ## Tiempos en el menú
 Cada sanción con duración ofrece dos tiempos recomendados y uno manual. Edítalos en
