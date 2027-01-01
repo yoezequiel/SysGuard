@@ -358,11 +358,13 @@ public final class StaffListener implements Listener {
     @EventHandler(priority = EventPriority.LOW)
     public void onClick(InventoryClickEvent event) {
         if (event.getWhoClicked() instanceof Player p && blocked(p, event.getInventory())) event.setCancelled(true);
+        else if (LiveInventory.isFiller(event.getView().getTopInventory(), event.getRawSlot())) event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.LOW)
     public void onDrag(InventoryDragEvent event) {
         if (event.getWhoClicked() instanceof Player p && blocked(p, event.getInventory())) event.setCancelled(true);
+        else for (int raw : event.getRawSlots()) if (LiveInventory.isFiller(event.getView().getTopInventory(), raw)) event.setCancelled(true);
     }
 
     @EventHandler

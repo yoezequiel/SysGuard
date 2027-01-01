@@ -619,3 +619,6 @@
   "removed": "<gray>Jail removed."
   "not-set": "<red>There is no jail. Create it with <white>/setjail</white>."
   "not-jailed": "<red>{player} is not in jail."
+
+"invsee":
+  "live-title": "<dark_gray>{player}'s inventory"

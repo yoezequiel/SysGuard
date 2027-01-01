@@ -395,8 +395,12 @@ public final class Commands implements TabExecutor {
         }
         either(sender, args[0], t -> {
             if (!allowedOn(p, t)) return;
-            var inventory = name.equals("invsee") ? t.getInventory() : t.getEnderChest();
-            p.openInventory(inventory);
+            org.bukkit.inventory.Inventory inventory;
+            if (name.equals("invsee")) inventory = LiveInventory.open(plugin, p, t); // con armadura y segunda mano
+            else {
+                inventory = t.getEnderChest();
+                p.openInventory(inventory);
+            }
             StaffListener.INSPECTING.put(p.getUniqueId(), inventory);
             plugin.audit(p.getName(), name.toUpperCase(Locale.ROOT) + " " + t.getName());
         }, t -> plugin.offline().inspect(p, t, name.equals("endersee")));

@@ -619,3 +619,6 @@
   "removed": "<gray>Cárcel eliminada."
   "not-set": "<red>No hay cárcel. Créala con <white>/setjail</white>."
   "not-jailed": "<red>{player} no está en prisión."
+
+"invsee":
+  "live-title": "<dark_gray>Inventario de {player}"
